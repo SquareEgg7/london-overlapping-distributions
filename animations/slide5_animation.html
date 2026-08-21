@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>What Beating 99.95% Actually Looks Like — Animated</title>
+</head>
+<body style="margin:0; background:#fafafa; padding:20px 0;">
+<div id="wf-root"></div>
+<style>
+  #wf-root {
+    font-family: -apple-system, "Calibri", "Segoe UI", sans-serif;
+    background: #ffffff;
+    padding: 28px 32px 32px;
+    max-width: 1000px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  .wf-title { font-family: Georgia, serif; font-size: 26px; font-weight: 700; color: #1B2A4A; margin: 0 0 6px; }
+  .wf-sub { font-size: 14px; color: #5A5A5A; margin: 0 0 18px; max-width: 800px; }
+  .wf-chart-wrap { border: 1px solid #eee; border-radius: 10px; padding: 10px 10px 0; }
+  .wf-legend { display: flex; flex-wrap: wrap; gap: 20px; font-size: 12.5px; color: #444; margin-bottom: 4px; }
+  .wf-legend span { display:flex; align-items:center; gap:6px; }
+  .wf-swatch { width: 16px; height: 3px; display:inline-block; border-radius: 2px; }
+  .wf-controls { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+  .wf-btn { background: #1B2A4A; color: white; border: none; padding: 9px 18px; border-radius: 6px;
+            font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .wf-btn:hover { background: #24365E; }
+  .wf-btn:disabled { background: #b7bfcc; cursor: default; }
+  .wf-stage-label { font-size: 12.5px; color: #888; min-width: 260px; }
+  .wf-counters { display: flex; gap: 22px; margin-top: 22px; }
+  .wf-card { flex: 1; background: #F4F4F4; border-radius: 10px; padding: 18px 20px; text-align: center; transition: opacity 0.4s ease; }
+  .wf-count { font-family: Georgia, serif; font-size: 34px; font-weight: 700; color: #2166AC; line-height: 1.1; }
+  .wf-count-label { font-size: 12.5px; color: #555; margin-top: 6px; line-height: 1.4; }
+</style>
+<script>
+(function() {
+  const DATA = {"centers": [62.5, 67.5, 72.5, 77.5, 82.5, 87.5, 92.5, 97.5, 102.5, 107.5, 112.5, 117.5, 122.5, 127.5, 132.5, 137.5, 142.5, 147.5, 152.5, 157.5, 162.5, 167.5, 172.5, 177.5, 182.5, 187.5, 192.5, 197.5, 202.5, 207.5, 212.5, 217.5, 222.5, 227.5, 232.5, 237.5, 242.5, 247.5, 252.5, 257.5, 262.5, 267.5, 272.5, 277.5, 282.5, 287.5, 292.5, 297.5, 302.5, 307.5, 312.5, 317.5, 322.5, 327.5, 332.5, 337.5, 342.5, 347.5, 352.5, 357.5, 362.5, 367.5, 372.5, 377.5, 382.5, 387.5, 392.5, 397.5, 402.5, 407.5, 412.5, 417.5, 422.5, 427.5, 432.5, 437.5, 442.5, 447.5, 452.5, 457.5, 462.5, 467.5, 472.5, 477.5],
+    "men_counts": [0,0,0,0,0,0,0,0,0,0,0,0,1,7,4,6,17,61,84,161,201,289,356,607,397,406,445,530,512,709,631,673,810,803,884,1089,694,708,724,765,792,804,675,682,674,664,670,635,485,483,422,436,393,374,325,294,280,248,238,214,167,133,138,111,120,103,81,56,69,53,52,43,30,22,29,21,19,20,11,20,9,7,11,14],
+    "women_counts": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,3,1,0,6,8,27,25,44,67,90,119,137,204,245,276,297,331,385,438,523,407,458,496,427,513,552,491,525,541,567,526,575,500,442,445,464,482,449,426,390,379,353,336,324,292,248,246,214,196,172,144,136,102,113,91,86,83,56,68,47,35,36,30,27,28,27,26,24],
+    "fastest_man": 124.65, "fastest_woman": 137.43,
+    "men_ahead": 13, "men_beaten": 23732, "total_men": 23745,
+    "men_ahead_pct": 0.05, "men_beaten_pct": 99.95};
+
+  const root = document.getElementById('wf-root');
+  root.innerHTML = `
+    <div class="wf-title">What Beating 99.95% Actually Looks Like</div>
+    <p class="wf-sub">Watch the wipe move left to right along real finish times \u2014 first across the tiny sliver of men who beat her, then across everyone she beat.</p>
+    <div class="wf-chart-wrap">
+      <div class="wf-legend">
+        <span><span class="wf-swatch" style="background:#2166AC"></span>Men</span>
+        <span><span class="wf-swatch" style="background:#B2182B"></span>Women</span>
+        <span><span class="wf-swatch" style="background:#2166AC; opacity:0.32; height:10px;"></span>Men beaten by the fastest woman</span>
+      </div>
+      <svg id="wf-svg" viewBox="0 0 900 380" style="width:100%; height:auto; display:block;"></svg>
+    </div>
+    <div class="wf-controls">
+      <button class="wf-btn" id="wf-play">Play</button>
+      <button class="wf-btn" id="wf-reset" style="background:#888;">Reset</button>
+      <span class="wf-stage-label" id="wf-stage">Ready</span>
+    </div>
+    <div class="wf-counters">
+      <div class="wf-card" id="wf-card-a" style="opacity:0.25;">
+        <div class="wf-count" id="wf-count-a">0.00%</div>
+        <div class="wf-count-label">of all men \u2014 the sliver who<br>beat the fastest woman</div>
+      </div>
+      <div class="wf-card" id="wf-card-b" style="opacity:0.25;">
+        <div class="wf-count" id="wf-count-b">0.00%</div>
+        <div class="wf-count-label">of all men \u2014 beaten by<br>the fastest woman</div>
+      </div>
+    </div>
+  `;
+
+  const svg = document.getElementById('wf-svg');
+  const NS = "http://www.w3.org/2000/svg";
+  const marginL = 55, marginR = 20, marginT = 15, marginB = 35;
+  const plotW = 900 - marginL - marginR;
+  const plotH = 380 - marginT - marginB;
+  const xMin = 100, xMax = 420;
+  const yMax = 1150;
+
+  function xScale(v) { return marginL + (v - xMin) / (xMax - xMin) * plotW; }
+  function yScale(v) { return marginT + plotH - (v / yMax) * plotH; }
+
+  const axesG = document.createElementNS(NS, "g");
+  svg.appendChild(axesG);
+  for (let t = 100; t <= 420; t += 40) {
+    const x = xScale(t);
+    const line = document.createElementNS(NS, "line");
+    line.setAttribute("x1", x); line.setAttribute("x2", x);
+    line.setAttribute("y1", marginT + plotH); line.setAttribute("y2", marginT + plotH + 5);
+    line.setAttribute("stroke", "#999");
+    axesG.appendChild(line);
+    const label = document.createElementNS(NS, "text");
+    label.setAttribute("x", x); label.setAttribute("y", marginT + plotH + 18);
+    label.setAttribute("text-anchor", "middle"); label.setAttribute("font-size", "11"); label.setAttribute("fill", "#666");
+    label.textContent = t;
+    axesG.appendChild(label);
+  }
+  for (let v = 0; v <= yMax; v += 200) {
+    const y = yScale(v);
+    const line = document.createElementNS(NS, "line");
+    line.setAttribute("x1", marginL - 5); line.setAttribute("x2", marginL);
+    line.setAttribute("y1", y); line.setAttribute("y2", y);
+    line.setAttribute("stroke", "#999");
+    axesG.appendChild(line);
+    const label = document.createElementNS(NS, "text");
+    label.setAttribute("x", marginL - 9); label.setAttribute("y", y + 4);
+    label.setAttribute("text-anchor", "end"); label.setAttribute("font-size", "11"); label.setAttribute("fill", "#666");
+    label.textContent = v;
+    axesG.appendChild(label);
+  }
+  const xAxisLine = document.createElementNS(NS, "line");
+  xAxisLine.setAttribute("x1", marginL); xAxisLine.setAttribute("x2", marginL + plotW);
+  xAxisLine.setAttribute("y1", marginT + plotH); xAxisLine.setAttribute("y2", marginT + plotH);
+  xAxisLine.setAttribute("stroke", "#999");
+  axesG.appendChild(xAxisLine);
+  const yAxisLine = document.createElementNS(NS, "line");
+  yAxisLine.setAttribute("x1", marginL); yAxisLine.setAttribute("x2", marginL);
+  yAxisLine.setAttribute("y1", marginT); yAxisLine.setAttribute("y2", marginT + plotH);
+  yAxisLine.setAttribute("stroke", "#999");
+  axesG.appendChild(yAxisLine);
+
+  const xLabel = document.createElementNS(NS, "text");
+  xLabel.setAttribute("x", marginL + plotW/2); xLabel.setAttribute("y", 375);
+  xLabel.setAttribute("text-anchor", "middle"); xLabel.setAttribute("font-size", "12"); xLabel.setAttribute("fill", "#555");
+  xLabel.textContent = "Finish time (minutes)";
+  svg.appendChild(xLabel);
+
+  function buildLinePath(values) {
+    let d = "";
+    for (let i = 0; i < DATA.centers.length; i++) {
+      const x = xScale(DATA.centers[i]);
+      const y = yScale(values[i]);
+      d += (i === 0 ? "M" : "L") + x.toFixed(2) + "," + y.toFixed(2) + " ";
+    }
+    return d;
+  }
+  function lerp(a,b,t){ return a+(b-a)*t; }
+
+  function yAtX(values, xTarget) {
+    const n = DATA.centers.length;
+    for (let i = 0; i < n - 1; i++) {
+      const x0 = DATA.centers[i], x1 = DATA.centers[i+1];
+      if (x0 <= xTarget && x1 >= xTarget) {
+        const t = (xTarget - x0) / (x1 - x0);
+        return lerp(values[i], values[i+1], t);
+      }
+    }
+    return 0;
+  }
+
+  // build a fill path for men_counts, from xFrom to xTo (in data units)
+  function buildFillPath(values, xFrom, xTo) {
+    if (xTo <= xFrom) return "";
+    const pts = [];
+    pts.push([xFrom, yAtX(values, xFrom)]);
+    for (let i = 0; i < DATA.centers.length; i++) {
+      const cx = DATA.centers[i];
+      if (cx > xFrom && cx < xTo) pts.push([cx, values[i]]);
+    }
+    pts.push([xTo, yAtX(values, xTo)]);
+    let d = "M" + xScale(pts[0][0]).toFixed(2) + "," + yScale(0).toFixed(2) + " ";
+    for (const p of pts) d += "L" + xScale(p[0]).toFixed(2) + "," + yScale(p[1]).toFixed(2) + " ";
+    d += "L" + xScale(pts[pts.length-1][0]).toFixed(2) + "," + yScale(0).toFixed(2) + " Z";
+    return d;
+  }
+
+  // count of men with time <= xPos, restricted to a [lo, hi] range of the distribution, approximated via bin counts
+  function countMenUpTo(xPos, lo, hi) {
+    // integrate men_counts from lo to min(xPos,hi), trapezoid on bin centers, scaled by bin width (5)
+    let total = 0;
+    const binW = 5;
+    for (let i = 0; i < DATA.centers.length; i++) {
+      const cx = DATA.centers[i];
+      if (cx >= lo && cx <= Math.min(xPos, hi)) {
+        total += DATA.men_counts[i];
+      }
+    }
+    return total;
+  }
+
+  const menPath = document.createElementNS(NS, "path");
+  menPath.setAttribute("d", buildLinePath(DATA.men_counts));
+  menPath.setAttribute("fill", "none"); menPath.setAttribute("stroke", "#2166AC"); menPath.setAttribute("stroke-width", "2.2");
+  const womenPath = document.createElementNS(NS, "path");
+  womenPath.setAttribute("d", buildLinePath(DATA.women_counts));
+  womenPath.setAttribute("fill", "none"); womenPath.setAttribute("stroke", "#B2182B"); womenPath.setAttribute("stroke-width", "2.2");
+
+  const fillShade = document.createElementNS(NS, "path");
+  fillShade.setAttribute("fill", "#2166AC"); fillShade.setAttribute("fill-opacity", "0.30"); fillShade.setAttribute("stroke", "none");
+
+  const wipeLine = document.createElementNS(NS, "line");
+  wipeLine.setAttribute("y1", marginT); wipeLine.setAttribute("y2", marginT + plotH);
+  wipeLine.setAttribute("stroke", "#333"); wipeLine.setAttribute("stroke-width", "1.5"); wipeLine.setAttribute("opacity", "0");
+
+  svg.appendChild(fillShade);
+  svg.appendChild(menPath);
+  svg.appendChild(womenPath);
+  svg.appendChild(wipeLine);
+
+  let manLineEls = null, womanLineEls = null;
+
+  function addVLine(xPix, color, label, labelY, anchor) {
+    const line = document.createElementNS(NS, "line");
+    line.setAttribute("x1", xPix); line.setAttribute("x2", xPix);
+    line.setAttribute("y1", marginT); line.setAttribute("y2", marginT + plotH);
+    line.setAttribute("stroke", color); line.setAttribute("stroke-dasharray", "5,4");
+    line.setAttribute("stroke-width", "1.4"); line.setAttribute("opacity", "0.9");
+    svg.appendChild(line);
+    const text = document.createElementNS(NS, "text");
+    text.setAttribute("x", xPix + (anchor === "end" ? -6 : 6));
+    text.setAttribute("y", labelY);
+    text.setAttribute("text-anchor", anchor);
+    text.setAttribute("font-size", "10.5"); text.setAttribute("fill", color); text.setAttribute("font-weight", "600");
+    text.textContent = label;
+    svg.appendChild(text);
+    return { line, text };
+  }
+
+  const fastestManX = DATA.fastest_man, fastestWomanX = DATA.fastest_woman;
+  const endX = 415; // effective right edge of meaningful data
+
+  function setState(wipeX, phase) {
+    // phase 1: wipeX in [fastestManX, fastestWomanX], counter A active, no shading
+    // phase 2: wipeX in [fastestWomanX, endX], counter B active, shading grows
+    wipeLine.setAttribute("x1", xScale(wipeX));
+    wipeLine.setAttribute("x2", xScale(wipeX));
+    wipeLine.setAttribute("opacity", phase > 0 ? "0.7" : "0");
+
+    if (phase === 1) {
+      fillShade.setAttribute("d", "");
+      const countA = countMenUpTo(wipeX, fastestManX, fastestWomanX);
+      const pctA = countA / DATA.total_men * 100;
+      document.getElementById('wf-count-a').textContent = pctA.toFixed(2) + "%";
+      document.getElementById('wf-card-a').style.opacity = 1;
+      document.getElementById('wf-card-b').style.opacity = 0.25;
+      document.getElementById('wf-count-b').textContent = "0.00%";
+    } else if (phase === 2) {
+      fillShade.setAttribute("d", buildFillPath(DATA.men_counts, fastestWomanX, wipeX));
+      document.getElementById('wf-count-a').textContent = DATA.men_ahead_pct.toFixed(2) + "%";
+      document.getElementById('wf-card-a').style.opacity = 1;
+      const countB = countMenUpTo(wipeX, fastestWomanX, endX);
+      const pctB = countB / DATA.total_men * 100;
+      document.getElementById('wf-count-b').textContent = pctB.toFixed(2) + "%";
+      document.getElementById('wf-card-b').style.opacity = 1;
+    } else {
+      document.getElementById('wf-count-a').textContent = "0.00%";
+      document.getElementById('wf-count-b').textContent = "0.00%";
+      document.getElementById('wf-card-a').style.opacity = 0.25;
+      document.getElementById('wf-card-b').style.opacity = 0.25;
+      fillShade.setAttribute("d", "");
+    }
+  }
+
+  setState(fastestManX, 0);
+
+  let animId = null;
+  function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; }
+
+  function runSequence() {
+    document.getElementById('wf-play').disabled = true;
+    const PAUSE = 450;
+    const PHASE1_DURATION = 1400;
+    const PHASE2_DURATION = 2200;
+
+    setState(fastestManX, 0);
+    manLineEls = addVLine(xScale(fastestManX), "#2166AC", `Fastest man: ${fastestManX.toFixed(2)}`, marginT + 12, "start");
+    document.getElementById('wf-stage').textContent = "Fastest man\u2019s line drawn\u2026";
+
+    setTimeout(() => {
+      const t0 = performance.now();
+      function stepPhase1(ts) {
+        const raw = Math.min((ts - t0) / PHASE1_DURATION, 1);
+        const wipeX = lerp(fastestManX, fastestWomanX, easeInOutCubic(raw));
+        setState(wipeX, 1);
+        document.getElementById('wf-stage').textContent = "Sweeping to the fastest woman\u2019s time\u2026";
+        if (raw < 1) { animId = requestAnimationFrame(stepPhase1); }
+        else {
+          setState(fastestWomanX, 1);
+          womanLineEls = addVLine(xScale(fastestWomanX), "#B2182B", `Fastest woman: ${fastestWomanX.toFixed(2)}`, marginT + 26, "start");
+          document.getElementById('wf-stage').textContent = "Fastest woman\u2019s line drawn. Continuing\u2026";
+          setTimeout(() => {
+            const t1 = performance.now();
+            function stepPhase2(ts2) {
+              const raw2 = Math.min((ts2 - t1) / PHASE2_DURATION, 1);
+              const wipeX2 = lerp(fastestWomanX, endX, easeInOutCubic(raw2));
+              setState(wipeX2, 2);
+              document.getElementById('wf-stage').textContent = "Sweeping across every man she beat\u2026";
+              if (raw2 < 1) { animId = requestAnimationFrame(stepPhase2); }
+              else {
+                setState(endX, 2);
+                document.getElementById('wf-count-b').textContent = DATA.men_beaten_pct.toFixed(2) + "%";
+                document.getElementById('wf-stage').textContent = "Complete";
+                document.getElementById('wf-play').disabled = false;
+                document.getElementById('wf-play').textContent = "Play Again";
+              }
+            }
+            animId = requestAnimationFrame(stepPhase2);
+          }, PAUSE);
+        }
+      }
+      animId = requestAnimationFrame(stepPhase1);
+    }, PAUSE);
+  }
+
+  document.getElementById('wf-play').addEventListener('click', runSequence);
+  document.getElementById('wf-reset').addEventListener('click', function() {
+    if (animId) cancelAnimationFrame(animId);
+    setState(fastestManX, 0);
+    wipeLine.setAttribute("opacity", "0");
+    if (manLineEls) { svg.removeChild(manLineEls.line); svg.removeChild(manLineEls.text); manLineEls = null; }
+    if (womanLineEls) { svg.removeChild(womanLineEls.line); svg.removeChild(womanLineEls.text); womanLineEls = null; }
+    document.getElementById('wf-play').disabled = false;
+    document.getElementById('wf-play').textContent = "Play";
+    document.getElementById('wf-stage').textContent = "Ready";
+  });
+})();
+</script>
+</body>
+</html>
