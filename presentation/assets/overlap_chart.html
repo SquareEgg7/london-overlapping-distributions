@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Overlapping Distributions Chart</title>
+<style>
+  body { margin:0; background:#fafafa; font-family: -apple-system, "Calibri", "Segoe UI", sans-serif; }
+  #wrap { max-width: 980px; margin: 0 auto; background:#fff; }
+  #chart { width:100%; height:auto; display:block; }
+  #controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 60px;
+    padding: 0 24px;
+    box-sizing: border-box;
+  }
+  .btn {
+    background: #1B2A4A;
+    color: white;
+    border: none;
+    padding: 9px 22px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn:hover { background: #24365E; }
+  .btn.secondary { background: #888; }
+  #progress { font-size: 12.5px; color: #888; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <svg id="chart" viewBox="0 0 1300 800"></svg>
+  <div id="controls"></div>
+</div>
+<script>
+const DATA = {"centers": [62.5, 67.5, 72.5, 77.5, 82.5, 87.5, 92.5, 97.5, 102.5, 107.5, 112.5, 117.5, 122.5, 127.5, 132.5, 137.5, 142.5, 147.5, 152.5, 157.5, 162.5, 167.5, 172.5, 177.5, 182.5, 187.5, 192.5, 197.5, 202.5, 207.5, 212.5, 217.5, 222.5, 227.5, 232.5, 237.5, 242.5, 247.5, 252.5, 257.5, 262.5, 267.5, 272.5, 277.5, 282.5, 287.5, 292.5, 297.5, 302.5, 307.5, 312.5, 317.5, 322.5, 327.5, 332.5, 337.5, 342.5, 347.5, 352.5, 357.5, 362.5, 367.5, 372.5, 377.5, 382.5, 387.5, 392.5, 397.5, 402.5, 407.5, 412.5, 417.5, 422.5, 427.5, 432.5, 437.5, 442.5, 447.5, 452.5, 457.5, 462.5, 467.5, 472.5, 477.5], "men_real": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 7, 4, 6, 17, 61, 84, 161, 201, 289, 356, 607, 397, 406, 445, 530, 512, 709, 631, 673, 810, 803, 884, 1089, 694, 708, 724, 765, 792, 804, 675, 682, 674, 664, 670, 635, 485, 483, 422, 436, 393, 374, 325, 294, 280, 248, 238, 214, 167, 133, 138, 111, 120, 103, 81, 56, 69, 53, 52, 43, 30, 22, 29, 21, 19, 20, 11, 20, 9, 7, 11, 14], "women_real": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 3, 1, 0, 6, 8, 27, 25, 44, 67, 90, 119, 137, 204, 245, 276, 297, 331, 385, 438, 523, 407, 458, 496, 427, 513, 552, 491, 525, 541, 567, 526, 575, 500, 442, 445, 464, 482, 449, 426, 390, 379, 353, 336, 324, 292, 248, 246, 214, 196, 172, 144, 136, 102, 113, 91, 86, 83, 56, 68, 47, 35, 36, 30, 27, 28, 27, 26, 24], "men_hyp": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 568.77, 1395.48, 1782.88, 1971.47, 1928.39, 1875.7, 1773.5, 1668.65, 1568.19, 1464.08, 1314.37, 1161.74, 1015.45, 870.29, 742.12, 617.3, 510.88, 406.79, 312.89, 223.53, 175.64, 130.22, 100.05, 70.98, 49.67, 30.16, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "women_hyp": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 414.51, 1010.51, 1294.96, 1379.73, 1355.99, 1327.99, 1286.34, 1236.46, 1114.23, 992.97, 908.24, 824.23, 733.4, 639.24, 525.03, 416.55, 352.29, 291.02, 235.01, 182.42, 140.76, 100.95, 70.4, 41.65, 30.27, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "men_n": 23745, "women_n": 16906};
+const params = new URLSearchParams(window.location.search);
+const INTERACTIVE = params.get('interactive') === '1';
+
+// =========================================================================
+// SINGLE SOURCE OF TRUTH for the chart itself. Called with t=0 and no
+// controls, this is beat 2. Called repeatedly with an animating t and
+// Play/Pause/Reset added below, this is beat 3. There is no second
+// implementation anywhere -- nothing else to keep in sync.
+// =========================================================================
+// shared geometry -- ANY code that draws on this chart (drawChart itself,
+// or a later annotation pass like drawWinnerMarkers) uses these same
+// constants, so nothing can ever drift out of alignment with the curves.
+const NS = "http://www.w3.org/2000/svg";
+const W = 1300, H = 800;
+const marginL = 90, marginR = 40, marginT = 70, marginB = 80;
+const plotW = W - marginL - marginR;
+const plotH = H - marginT - marginB;
+const xMin = 100, xMax = 450;
+const yMax = 2200;
+const xScale = v => marginL + (v - xMin) / (xMax - xMin) * plotW;
+const yScale = v => marginT + plotH - (v / yMax) * plotH;
+
+function el(svg, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e);
+  return e;
+}
+
+function drawChart(svg, t) {
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+  function elInner(tag, attrs, text) { return el(svg, tag, attrs, text); }
+
+  const menHypNonzero = DATA.centers.filter((c, i) => DATA.men_hyp[i] > 1);
+  const womenHypNonzero = DATA.centers.filter((c, i) => DATA.women_hyp[i] > 1);
+  const gapLeft = menHypNonzero.length ? Math.max(...menHypNonzero) : xMin;
+  const gapRight = womenHypNonzero.length ? Math.min(...womenHypNonzero) : xMax;
+  const bandOpacity = Math.max(0, 1 - t * 1.15);
+  if (bandOpacity > 0.01) {
+    elInner("rect", {
+      x: xScale(gapLeft), y: marginT, width: Math.max(0, xScale(gapRight) - xScale(gapLeft)),
+      height: plotH, fill: "#f0f0f0", opacity: bandOpacity
+    });
+    if (bandOpacity > 0.05) {
+      ["No runner of", "either gender", "finishes here"].forEach((line, i) => {
+        elInner("text", {
+          x: xScale((gapLeft + gapRight) / 2) - 4, y: marginT + plotH * 0.32 + i * 20,
+          "text-anchor": "middle", "font-size": 15, "font-style": "italic",
+          fill: "#888", opacity: bandOpacity
+        }, line);
+      });
+    }
+  }
+
+  for (let v = 100; v <= 450; v += 50) {
+    const x = xScale(v);
+    elInner("line", { x1: x, x2: x, y1: marginT + plotH, y2: marginT + plotH + 8, stroke: "#999" });
+    elInner("text", { x: x, y: marginT + plotH + 30, "text-anchor": "middle", "font-size": 16, fill: "#666" }, v);
+  }
+  elInner("line", { x1: marginL, x2: marginL + plotW, y1: marginT + plotH, y2: marginT + plotH, stroke: "#111", "stroke-width": 1.8 });
+
+  for (let v = 0; v <= 2000; v += 250) {
+    const y = yScale(v);
+    elInner("line", { x1: marginL - 8, x2: marginL, y1: y, y2: y, stroke: "#999" });
+    elInner("text", { x: marginL - 14, y: y + 5, "text-anchor": "end", "font-size": 16, fill: "#666" }, v.toLocaleString());
+  }
+  elInner("line", { x1: marginL, x2: marginL, y1: marginT, y2: marginT + plotH, stroke: "#111", "stroke-width": 1.8 });
+
+  elInner("text", { x: marginL + plotW / 2, y: H - 22, "text-anchor": "middle", "font-size": 17, fill: "#555" }, "Finish time (minutes)");
+  elInner("text", {
+    x: -(marginT + plotH / 2), y: 26, "text-anchor": "middle", "font-size": 17, fill: "#555",
+    transform: "rotate(-90)"
+  }, "Number of runners");
+
+  const title = t >= 0.999
+    ? "2022 London Marathon Finish Times by Gender"
+    : "Hypothetical Marathon: What \u201cHe\u2019s Faster Because He\u2019s a Man\u201d Would Require";
+  elInner("text", {
+    x: W / 2, y: 38, "text-anchor": "middle", "font-size": 24, "font-weight": 700, fill: "#000"
+  }, title);
+
+  const legW = 340, legH = 92, legX = marginL + plotW - legW, legY = marginT + 8;
+  elInner("rect", { x: legX, y: legY, width: legW, height: legH, fill: "#fff", stroke: "#d6d6d6", rx: 4 });
+  [["#2166AC", "Men (23,745 runners)"], ["#B2182B", "Women (16,906 runners)"]].forEach((row, i) => {
+    const ly = legY + 30 + i * 34;
+    elInner("line", { x1: legX + 18, x2: legX + 50, y1: ly, y2: ly, stroke: row[0], "stroke-width": 3.5 });
+    elInner("text", { x: legX + 60, y: ly + 6, "font-size": 16, fill: "#222" }, row[1]);
+  });
+
+  const visibleIdx = [];
+  for (let i = 0; i < DATA.centers.length; i++) {
+    if (DATA.centers[i] >= xMin && DATA.centers[i] <= xMax) visibleIdx.push(i);
+  }
+  function buildPath(values) {
+    let firstActive = -1, lastActive = -1;
+    for (let k = 0; k < visibleIdx.length; k++) {
+      if (values[visibleIdx[k]] > 1) { if (firstActive === -1) firstActive = k; lastActive = k; }
+    }
+    if (firstActive === -1) return "";
+    const startK = Math.max(0, firstActive - 1);
+    const endK = Math.min(visibleIdx.length - 1, lastActive + 1);
+    let d = "";
+    for (let k = startK; k <= endK; k++) {
+      const i = visibleIdx[k];
+      const x = xScale(DATA.centers[i]), y = yScale(values[i]);
+      d += (k === startK ? "M" : "L") + x.toFixed(2) + "," + y.toFixed(2) + " ";
+    }
+    return d;
+  }
+  const lerp = (a, b, tt) => a + (b - a) * tt;
+  const men = DATA.men_hyp.map((v, i) => lerp(v, DATA.men_real[i], t));
+  const women = DATA.women_hyp.map((v, i) => lerp(v, DATA.women_real[i], t));
+  elInner("path", { d: buildPath(men), fill: "none", stroke: "#2166AC", "stroke-width": 3 });
+  elInner("path", { d: buildPath(women), fill: "none", stroke: "#B2182B", "stroke-width": 3 });
+}
+
+// =========================================================================
+// Beat 4 annotation layer: marks the fastest man and fastest woman on the
+// same real-data chart, using the exact shared xScale/yScale above.
+// =========================================================================
+function interpolateCurveValue(finishTime, valuesArray) {
+  for (let i = 0; i < DATA.centers.length - 1; i++) {
+    if (DATA.centers[i] <= finishTime && finishTime <= DATA.centers[i + 1]) {
+      const frac = (finishTime - DATA.centers[i]) / (DATA.centers[i + 1] - DATA.centers[i]);
+      return valuesArray[i] + (valuesArray[i + 1] - valuesArray[i]) * frac;
+    }
+  }
+  return 0;
+}
+function easeInOutCubic(x) { return x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x+2, 3)/2; }
+
+function drawWinnerMarkers(svg, wipeX) {
+  const fastestMan = 124.65, fastestWoman = 137.43;
+  const menY = interpolateCurveValue(fastestMan, DATA.men_real);
+  const womenY = interpolateCurveValue(fastestWoman, DATA.women_real);
+  const FLASH_WINDOW = 9; // minutes either side of a line where its glow is visible
+
+  function flashAt(finishTime) {
+    if (wipeX === undefined) return 0;
+    return Math.max(0, 1 - Math.abs(wipeX - finishTime) / FLASH_WINDOW);
+  }
+
+  function marker(finishTime, curveY, color) {
+    const x = xScale(finishTime);
+    const flash = flashAt(finishTime);
+    if (flash > 0.02) {
+      el(svg, "circle", { cx: x, cy: yScale(curveY), r: 8 + 20 * flash, fill: color, opacity: 0.30 * flash });
+    }
+    el(svg, "line", {
+      x1: x, x2: x, y1: marginT, y2: marginT + plotH,
+      stroke: color, "stroke-width": 1.6, "stroke-dasharray": "6,5", opacity: 0.75
+    });
+    el(svg, "circle", { cx: x, cy: yScale(curveY), r: 7, fill: color });
+    el(svg, "circle", { cx: x, cy: yScale(curveY), r: 7, fill: "none", stroke: "#fff", "stroke-width": 2 });
+  }
+  marker(fastestMan, menY, "#2166AC");
+  marker(fastestWoman, womenY, "#B2182B");
+
+  // two-line labels (name, then time below), positioned in the vertical
+  // middle of the plot but offset above/below each other (rather than
+  // left/right) since the two finish times are only ~13 minutes apart --
+  // left/right offsets pushed the men's label into the y-axis label
+  const centerY = marginT + plotH / 2;
+  function label(finishTime, color, yOffset, name, time) {
+    const x = xScale(finishTime) + 10;
+    const bgWidth = 225;
+    const flash = flashAt(finishTime);
+    if (flash > 0.02) {
+      el(svg, "rect", {
+        x: x - 6 - 10 * flash, y: centerY + yOffset - 24 - 10 * flash,
+        width: bgWidth + 20 * flash, height: 48 + 20 * flash,
+        fill: color, opacity: 0.28 * flash, rx: 8
+      });
+    }
+    el(svg, "rect", {
+      x: x - 6, y: centerY + yOffset - 24, width: bgWidth, height: 48,
+      fill: "#ffffff", opacity: 0.9, rx: 4
+    });
+    el(svg, "text", {
+      x: x, y: centerY + yOffset, "text-anchor": "start",
+      "font-size": 17, "font-weight": 700, fill: color
+    }, name);
+    el(svg, "text", {
+      x: x, y: centerY + yOffset + 20, "text-anchor": "start",
+      "font-size": 15, fill: color
+    }, time);
+  }
+  label(fastestMan, "#2166AC", -55, "Kipruto (fastest man)", "124.65 min");
+  label(fastestWoman, "#B2182B", 45, "Yehualaw (fastest woman)", "137.43 min");
+}
+
+
+// =========================================================================
+// Beat 6/7 annotation layer: marks the two medians (no winner lines/labels)
+// on the same real-data chart. Median-man 255.4, median-woman 292.3.
+// =========================================================================
+const MEDIAN_MAN_X = 255.27, MEDIAN_WOMAN_X = 291.94;
+
+function drawMedianMarkers(svg, wipeX) {
+  const menY = interpolateCurveValue(MEDIAN_MAN_X, DATA.men_real);
+  const womenY = interpolateCurveValue(MEDIAN_WOMAN_X, DATA.women_real);
+  const FLASH_WINDOW = 12;
+
+  function flashAt(finishTime) {
+    if (wipeX === undefined) return 0;
+    return Math.max(0, 1 - Math.abs(wipeX - finishTime) / FLASH_WINDOW);
+  }
+
+  function marker(finishTime, curveY, color) {
+    const x = xScale(finishTime);
+    const flash = flashAt(finishTime);
+    if (flash > 0.02) {
+      el(svg, "circle", { cx: x, cy: yScale(curveY), r: 8 + 20 * flash, fill: color, opacity: 0.30 * flash });
+    }
+    el(svg, "line", {
+      x1: x, x2: x, y1: marginT, y2: marginT + plotH,
+      stroke: color, "stroke-width": 1.6, "stroke-dasharray": "6,5", opacity: 0.75
+    });
+    el(svg, "circle", { cx: x, cy: yScale(curveY), r: 7, fill: color });
+    el(svg, "circle", { cx: x, cy: yScale(curveY), r: 7, fill: "none", stroke: "#fff", "stroke-width": 2 });
+  }
+  marker(MEDIAN_MAN_X, menY, "#2166AC");
+  marker(MEDIAN_WOMAN_X, womenY, "#B2182B");
+
+  const centerY = marginT + plotH / 2;
+  function label(finishTime, color, yOffset, name, time) {
+    const x = xScale(finishTime) + 10;
+    const bgWidth = 210;
+    const flash = flashAt(finishTime);
+    if (flash > 0.02) {
+      el(svg, "rect", {
+        x: x - 6 - 10 * flash, y: centerY + yOffset - 24 - 10 * flash,
+        width: bgWidth + 20 * flash, height: 48 + 20 * flash,
+        fill: color, opacity: 0.28 * flash, rx: 8
+      });
+    }
+    el(svg, "rect", {
+      x: x - 6, y: centerY + yOffset - 24, width: bgWidth, height: 48,
+      fill: "#ffffff", opacity: 0.9, rx: 4
+    });
+    el(svg, "text", {
+      x: x, y: centerY + yOffset, "text-anchor": "start",
+      "font-size": 17, "font-weight": 700, fill: color
+    }, name);
+    el(svg, "text", {
+      x: x, y: centerY + yOffset + 20, "text-anchor": "start",
+      "font-size": 15, fill: color
+    }, time);
+  }
+  label(MEDIAN_MAN_X, "#2166AC", -55, "Median man", "255.4 min");
+  label(MEDIAN_WOMAN_X, "#B2182B", 45, "Median woman", "292.3 min");
+}
+
+
+// =========================================================================
+// Beat 7: one continuous wipe across the FULL race (xMin -> xMax, same
+// range and speed as beat 5's wipe -- constant real-time pace throughout,
+// no skipping). The two counters activate/freeze at the right points along
+// that single sweep: red climbs while sweeping under the women's curve up
+// to the median-man line, then freezes; blue stays at 0 until the sweep
+// passes the median-woman line, then climbs under the men's curve.
+// =========================================================================
+function cumPctBelow(counts, total, x) {
+  let running = 0;
+  for (let i = 0; i < DATA.centers.length; i++) {
+    const lo = DATA.centers[i] - 2.5, hi = DATA.centers[i] + 2.5;
+    if (hi <= x) running += counts[i];
+    else if (lo < x && x < hi) { running += counts[i] * (x - lo) / 5; break; }
+    else break;
+  }
+  return running / total * 100;
+}
+const womenTotal = DATA.women_real.reduce((a, b) => a + b, 0);
+const menTotal = DATA.men_real.reduce((a, b) => a + b, 0);
+
+function drawMedianWipeScene(svg, t) {
+  drawChart(svg, 1);
+
+  const wipeX = xMin + (xMax - xMin) * t; // single continuous sweep, full range
+  drawMedianMarkers(svg, wipeX);
+
+  const redEvalX = Math.min(wipeX, MEDIAN_MAN_X);        // freezes past the median-man line
+  const womenBeatPct = cumPctBelow(DATA.women_real, womenTotal, redEvalX);
+  const menLostPct = wipeX <= MEDIAN_WOMAN_X ? 0 : cumPctBelow(DATA.men_real, menTotal, wipeX) - cumPctBelow(DATA.men_real, menTotal, MEDIAN_WOMAN_X);
+
+  // red shading: women's curve, xMin -> min(wipeX, median-man) -- stops growing once frozen
+  const shadeIdx1 = DATA.centers.map((c, i) => i).filter(i => DATA.centers[i] >= xMin && DATA.centers[i] <= redEvalX);
+  let path1 = "M" + xScale(xMin).toFixed(2) + "," + yScale(0).toFixed(2) + " ";
+  shadeIdx1.forEach(i => { path1 += "L" + xScale(DATA.centers[i]).toFixed(2) + "," + yScale(DATA.women_real[i]).toFixed(2) + " "; });
+  path1 += "L" + xScale(redEvalX).toFixed(2) + "," + yScale(interpolateCurveValue(redEvalX, DATA.women_real)).toFixed(2) + " ";
+  path1 += "L" + xScale(redEvalX).toFixed(2) + "," + yScale(0).toFixed(2) + " Z";
+  el(svg, "path", { d: path1, fill: "#B2182B", opacity: 0.22 });
+
+  // blue shading: men's curve, median-woman -> wipeX, only once the sweep gets there
+  if (wipeX > MEDIAN_WOMAN_X) {
+    const shadeIdx2 = DATA.centers.map((c, i) => i).filter(i => DATA.centers[i] >= MEDIAN_WOMAN_X && DATA.centers[i] <= wipeX);
+    let path2 = "M" + xScale(MEDIAN_WOMAN_X).toFixed(2) + "," + yScale(0).toFixed(2) + " ";
+    path2 += "L" + xScale(MEDIAN_WOMAN_X).toFixed(2) + "," + yScale(interpolateCurveValue(MEDIAN_WOMAN_X, DATA.men_real)).toFixed(2) + " ";
+    shadeIdx2.forEach(i => { path2 += "L" + xScale(DATA.centers[i]).toFixed(2) + "," + yScale(DATA.men_real[i]).toFixed(2) + " "; });
+    path2 += "L" + xScale(wipeX).toFixed(2) + "," + yScale(interpolateCurveValue(wipeX, DATA.men_real)).toFixed(2) + " ";
+    path2 += "L" + xScale(wipeX).toFixed(2) + "," + yScale(0).toFixed(2) + " Z";
+    el(svg, "path", { d: path2, fill: "#2166AC", opacity: 0.22 });
+  }
+
+  const lineColor = wipeX <= MEDIAN_MAN_X ? "#B2182B" : (wipeX <= MEDIAN_WOMAN_X ? "#888" : "#2166AC");
+  el(svg, "line", { x1: xScale(wipeX), x2: xScale(wipeX), y1: marginT, y2: marginT + plotH, stroke: lineColor, "stroke-width": 2 });
+
+  const boxW = 340, boxH = 64, gap = 16;
+  const boxX = W / 2 - boxW / 2;
+  function counterBox(y, color, label, value) {
+    el(svg, "rect", { x: boxX, y: y, width: boxW, height: boxH, fill: "#ffffff", stroke: color, "stroke-width": 1.5, rx: 6 });
+    el(svg, "text", { x: boxX + 16, y: y + 26, "font-size": 15, fill: "#333" }, label);
+    el(svg, "text", { x: boxX + 16, y: y + 54, "font-size": 26, "font-weight": 700, fill: color }, value.toFixed(1) + "%");
+  }
+  counterBox(marginT + 20, "#B2182B", "% of women who beat the median man:", womenBeatPct);
+  counterBox(marginT + 20 + boxH + gap, "#2166AC", "% of men who lost to the median woman:", menLostPct);
+}
+
+
+// =========================================================================
+// Beat 5: wipe animation. A shaded region grows under the men's curve as
+// the wipe sweeps the FULL field (start to finish), with a live counter of
+// % of the men's field finished so far. The curve is calibrated in two
+// segments so it hits two known-exact figures precisely: 0.05% right at
+// the fastest woman's line (13 men ahead of her, out of 23,745), and 100%
+// by the end of the field -- with a natural, data-shaped climb in between
+// and after, rather than one blanket correction distorting the endpoint.
+// =========================================================================
+const menCumulative = (() => {
+  let running = 0;
+  return DATA.centers.map((c, i) => { running += DATA.men_real[i]; return running; });
+})();
+function rawMenCumPctAt(x) {
+  if (x <= DATA.centers[0]) return 0;
+  if (x >= DATA.centers[DATA.centers.length - 1]) return menCumulative[menCumulative.length - 1] / DATA.men_n * 100;
+  for (let i = 0; i < DATA.centers.length - 1; i++) {
+    if (DATA.centers[i] <= x && x <= DATA.centers[i + 1]) {
+      const frac = (x - DATA.centers[i]) / (DATA.centers[i + 1] - DATA.centers[i]);
+      const c = menCumulative[i] + frac * (menCumulative[i + 1] - menCumulative[i]);
+      return c / DATA.men_n * 100;
+    }
+  }
+  return 100;
+}
+const WIPE_TARGET_X = 137.43;
+const rawAtTarget = rawMenCumPctAt(WIPE_TARGET_X);
+const rawAtEnd = rawMenCumPctAt(xMax);
+
+function calibratedMenPct(x) {
+  if (x <= WIPE_TARGET_X) {
+    return rawMenCumPctAt(x) * (0.05 / rawAtTarget);
+  }
+  const growthSoFar = rawMenCumPctAt(x) - rawAtTarget;
+  const totalRemainingGrowth = rawAtEnd - rawAtTarget;
+  return 0.05 + growthSoFar * ((100 - 0.05) / totalRemainingGrowth);
+}
+
+function drawWipeScene(svg, t) {
+  const wipeX = xMin + (xMax - xMin) * t;
+  drawChart(svg, 1);                 // real data, fully settled
+  drawWinnerMarkers(svg, wipeX);      // markers glow as the wipe passes each one
+
+  // box 1: % of men who beat her -- climbs 0 -> 0.05%, then freezes there
+  const beatHerPct = Math.min(calibratedMenPct(wipeX), 0.05);
+  // box 2: % of men she beat -- stays at 0 until the wipe passes her line,
+  // then climbs 0 -> 99.95% (calibratedMenPct already hits exactly 100 at
+  // xMax, so subtracting the 0.05 she's already "used" lands exactly right)
+  const shebeatPct = wipeX >= WIPE_TARGET_X ? calibratedMenPct(wipeX) - 0.05 : 0;
+
+  // shaded region under the men's curve, start of race up to the wipe front
+  const shadeIdx = DATA.centers.map((c, i) => i).filter(i => DATA.centers[i] >= xMin && DATA.centers[i] <= wipeX);
+  let path = "M" + xScale(xMin).toFixed(2) + "," + yScale(0).toFixed(2) + " ";
+  shadeIdx.forEach(i => { path += "L" + xScale(DATA.centers[i]).toFixed(2) + "," + yScale(DATA.men_real[i]).toFixed(2) + " "; });
+  path += "L" + xScale(wipeX).toFixed(2) + "," + yScale(interpolateCurveValue(wipeX, DATA.men_real)).toFixed(2) + " ";
+  path += "L" + xScale(wipeX).toFixed(2) + "," + yScale(0).toFixed(2) + " Z";
+  el(svg, "path", { d: path, fill: "#2166AC", opacity: 0.22 });
+
+  el(svg, "line", { x1: xScale(wipeX), x2: xScale(wipeX), y1: marginT, y2: marginT + plotH, stroke: "#2166AC", "stroke-width": 2 });
+
+  // two matching blue counter boxes, stacked vertically, centered as a pair
+  // on the chart width, first box kept at the original vertical position
+  const boxW = 340, boxH = 64, gap = 16;
+  const boxX = W / 2 - boxW / 2;
+  function counterBox(y, label, value) {
+    el(svg, "rect", { x: boxX, y: y, width: boxW, height: boxH, fill: "#ffffff", stroke: "#2166AC", "stroke-width": 1.5, rx: 6 });
+    el(svg, "text", { x: boxX + 16, y: y + 26, "font-size": 15, fill: "#333" }, label);
+    el(svg, "text", { x: boxX + 16, y: y + 54, "font-size": 26, "font-weight": 700, fill: "#2166AC" }, value.toFixed(2) + "%");
+  }
+  counterBox(marginT + 20, "% of the men\u2019s field who beat Yehualaw:", beatHerPct);
+  counterBox(marginT + 20 + boxH + gap, "% of the men\u2019s field Yehualaw beat:", shebeatPct);
+}
+
+const svg = document.getElementById('chart');
+const controlsDiv = document.getElementById('controls');
+const SCENE = params.get('scene');
+
+if (INTERACTIVE) {
+  controlsDiv.innerHTML = `
+    <button class="btn" id="playBtn">Play</button>
+    <button class="btn secondary" id="resetBtn">Reset</button>
+    <div id="progress"></div>
+  `;
+
+  let animId = null, startTime = null, elapsedAtPause = 0, lastElapsed = 0, isPlaying = false;
+  const DURATION = (SCENE === 'wipe' || SCENE === 'medianWipe') ? 16800 : 4200; // wipe scenes run 1/4 speed -- more time to register each beat of the sequence
+  const playBtn = document.getElementById('playBtn');
+  const progressEl = document.getElementById('progress');
+  const renderFrame = SCENE === 'wipe' ? drawWipeScene : (SCENE === 'medianWipe' ? drawMedianWipeScene : drawChart);
+
+  function updateProgress(t) {
+    if (SCENE === 'wipe') {
+      progressEl.textContent = t >= 0.999 ? "Full field finished" : "Sweeping through the field\u2026 " + Math.round(t*100) + "%";
+      return;
+    }
+    if (SCENE === 'medianWipe') {
+      progressEl.textContent = t >= 0.999 ? "Both counts complete" : "Sweeping through the field\u2026 " + Math.round(t*100) + "%";
+      return;
+    }
+    if (t <= 0.001) progressEl.textContent = "Hypothetical: zero overlap";
+    else if (t >= 0.999) progressEl.textContent = "Real data: 2022 London Marathon";
+    else progressEl.textContent = "Merging toward reality\u2026 " + Math.round(t*100) + "%";
+  }
+
+  function step(ts) {
+    if (!startTime) startTime = ts - elapsedAtPause;
+    const elapsed = ts - startTime;
+    lastElapsed = elapsed;
+    const rawT = Math.min(elapsed / DURATION, 1);
+    // medianWipe applies its own per-phase easing internally; other scenes
+    // get one continuous eased curve across the whole 0-1 range
+    // linear for both wipe scenes -- constant real-time speed across the
+    // whole sweep, so slowdowns in the counters reflect the data, not easing.
+    // The hypothetical->real morph (default scene) keeps its eased motion,
+    // since that's a shape transition, not a race-time sweep.
+    const t = (SCENE === 'medianWipe' || SCENE === 'wipe') ? rawT : easeInOutCubic(rawT);
+    renderFrame(svg, t);
+    updateProgress(t);
+    if (rawT < 1) {
+      animId = requestAnimationFrame(step);
+    } else {
+      isPlaying = false;
+      elapsedAtPause = 0;
+      playBtn.textContent = "Play";
+    }
+  }
+
+  playBtn.addEventListener('click', function() {
+    if (isPlaying) {
+      isPlaying = false;
+      elapsedAtPause = lastElapsed;
+      if (animId) cancelAnimationFrame(animId);
+      playBtn.textContent = "Play";
+      return;
+    }
+    isPlaying = true;
+    playBtn.textContent = "Pause";
+    startTime = null;
+    if (animId) cancelAnimationFrame(animId);
+    animId = requestAnimationFrame(step);
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function() {
+    if (animId) cancelAnimationFrame(animId);
+    isPlaying = false;
+    elapsedAtPause = 0;
+    startTime = null;
+    playBtn.textContent = "Play";
+    renderFrame(svg, 0);
+    progressEl.textContent = "";
+  });
+
+  renderFrame(svg, 0);
+} else if (SCENE === 'winner') {
+  // beat 4: real data, fully settled, with fastest man/woman marked
+  drawChart(svg, 1);
+  drawWinnerMarkers(svg);
+} else if (SCENE === 'median') {
+  // beat 6: real data, fully settled, with the two medians marked (no winner markers)
+  drawChart(svg, 1);
+  drawMedianMarkers(svg);
+} else {
+  // beat 2: identical chart, frame 0, control bar reserved but empty
+  drawChart(svg, 0);
+}
+</script>
+</body>
+</html>

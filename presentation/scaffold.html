@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlapping Distributions — London 2022 (scaffold)</title>
+<style>
+  :root {
+    --navy: #1B2A4A;
+    --navy-soft: #24365E;
+    --blue: #2166AC;
+    --red: #B2182B;
+    --ink: #2A2A2A;
+    --ink-soft: #5A5A5A;
+    --ink-faint: #8B8F98;
+    --line: #E6E6E6;
+    --paper: #FFFFFF;
+    --floor: #F3F4F6;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--floor);
+    font-family: -apple-system, "Segoe UI", Calibri, sans-serif;
+    color: var(--ink);
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  /* ---------- the single-screen frame ---------- */
+  .frame {
+    width: 100%;
+    max-width: 1180px;
+    height: min(720px, calc(100vh - 48px));
+    background: var(--paper);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(20,20,30,0.04), 0 18px 40px rgba(20,20,30,0.10);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ---------- act bar ---------- */
+  .act-bar {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0 6px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    flex: 0 0 auto;
+  }
+
+  .act-seg {
+    flex: 1;
+    text-align: center;
+    padding: 13px 8px 11px;
+    font-size: 10.5px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 600;
+    position: relative;
+    cursor: default;
+    transition: color 0.25s ease;
+  }
+
+  .act-seg::after {
+    content: "";
+    position: absolute;
+    left: 14px; right: 14px; bottom: 0;
+    height: 2px;
+    background: transparent;
+    border-radius: 2px;
+    transition: background 0.25s ease;
+  }
+
+  .act-seg.current {
+    color: var(--navy);
+  }
+
+  .act-seg.current::after {
+    background: var(--navy);
+  }
+
+  .act-seg.done {
+    color: var(--ink-soft);
+  }
+
+  .act-seg.done::after {
+    background: var(--line);
+  }
+
+  /* ---------- panes ---------- */
+  .panes {
+    flex: 1 1 auto;
+    display: flex;
+    min-height: 0;
+  }
+
+  .pane-text {
+    flex: 0 0 42%;
+    padding: 40px 40px 24px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--line);
+    min-width: 0;
+  }
+
+  .beat-meta {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--blue);
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  .beat-meta .sep { color: var(--ink-faint); font-weight: 400; margin: 0 6px; }
+  .beat-meta .act-name { color: var(--ink-soft); font-weight: 600; }
+
+  .beat-body-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .beat-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--navy);
+    margin: 0 0 16px;
+  }
+
+  .beat-body {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink);
+    margin: 0 0 12px;
+  }
+
+  .beat-body.placeholder {
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .beat-caption {
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    color: var(--ink-faint);
+    margin: 4px 0 12px;
+  }
+
+  .beat-status {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 5px;
+    margin-bottom: 12px;
+  }
+
+  .beat-status.final {
+    color: #1E7A4C;
+    background: #E7F5EC;
+  }
+
+  .beat-status.draft {
+    color: var(--ink-faint);
+    background: #EDEEF1;
+  }
+
+  .beat-flag {
+    margin-top: 14px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--red);
+    background: #FBEAEA;
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+
+  .pane-visual {
+    flex: 1 1 58%;
+    background: var(--floor);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    min-width: 0;
+    position: relative;
+  }
+
+  .visual-card {
+    width: 100%;
+    height: 100%;
+    border: 1.5px dashed #C7CBD3;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: repeating-linear-gradient(
+      135deg,
+      rgba(27,42,74,0.02),
+      rgba(27,42,74,0.02) 10px,
+      transparent 10px,
+      transparent 20px
+    );
+    transition: background 0.2s ease;
+  }
+
+  .visual-card.changed {
+    border-color: var(--blue);
+  }
+
+  .visual-tag {
+    font-family: Georgia, serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 16px;
+  }
+
+  .visual-card img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+
+  .visual-card iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  .visual-note {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    max-width: 320px;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .visual-status {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 5px;
+  }
+
+  .visual-status.new {
+    color: var(--blue);
+    background: #E7EFF8;
+  }
+
+  .visual-status.hold {
+    color: var(--ink-faint);
+    background: #EDEEF1;
+  }
+
+  /* ---------- nav bar ---------- */
+  .nav-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+    gap: 16px;
+  }
+
+  .nav-btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: var(--floor);
+    border-color: #C7CBD3;
+  }
+
+  .nav-btn:disabled {
+    color: #C2C5CC;
+    cursor: default;
+  }
+
+  .beat-progress {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 1 1 auto;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--line);
+    flex: 0 0 auto;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .dot.done { background: #C7CBD3; }
+  .dot.current { background: var(--navy); transform: scale(1.5); }
+
+  .beat-count {
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    min-width: 52px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hint {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10.5px;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 760px) {
+    .panes { flex-direction: column; }
+    .pane-text { flex: 0 0 auto; border-right: none; border-bottom: 1px solid var(--line); }
+    .pane-visual { flex: 1 1 auto; }
+    .act-seg { font-size: 9px; padding: 10px 4px 9px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="frame" id="frame">
+  <div class="act-bar" id="actBar"></div>
+
+  <div class="panes">
+    <div class="pane-text">
+      <div class="beat-meta" id="beatMeta"></div>
+      <div class="beat-body-wrap">
+        <div class="beat-status" id="beatStatus"></div>
+        <h1 class="beat-title" id="beatTitle"></h1>
+        <div class="beat-caption" id="beatCaption"></div>
+        <p class="beat-body placeholder" id="beatBody"></p>
+        <div class="beat-flag" id="beatFlag" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div class="pane-visual">
+      <div class="visual-card" id="visualCard">
+        <div class="visual-status" id="visualStatus"></div>
+        <div class="visual-tag" id="visualTag"></div>
+        <div class="visual-note" id="visualNote"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn">‹ Prev</button>
+    <div class="beat-progress" id="beatProgress"></div>
+    <span class="beat-count" id="beatCount"></span>
+    <button class="nav-btn" id="nextBtn">Next ›</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   BEAT DATA — from outline_v4.md
+   act: 1-5, actName: label for the act bar
+   visual: the V-state id (used to detect hold vs. change)
+   visualNote: placeholder description of what renders there
+   title/body: working copy from the outline, clearly draft
+   flag: optional open question carried over from the outline
+   ========================================================= */
+const BEATS = [
+  // ACT 1 — Setup
+  { act:1, actName:"Setup", visual:"V0", visualNote:"Type-only hero, no chart yet",
+    title:"The Fallacy of \u2018He\u2019s Faster Because He\u2019s a Man\u2019",
+    caption:"London Marathon 2022 \u00b7 40,651 finishers",
+    body:"When real, true statistics \u2014 about one runner or an entire group \u2014 are used to support a false certainty about any one individual.",
+    final:true },
+  { act:1, actName:"Setup", visual:"V1", visualNote:"Hypothetical curves (drawn by the same function/file that powers beat 3's animation, frozen at t=0, no controls)",
+    visualIframe:"assets/overlap_chart.html",
+    title:"What \u2018He\u2019s Faster Because He\u2019s a Man\u2019 Would Actually Look Like",
+    body:"If the claim \u201che\u2019s faster because he\u2019s a man\u201d was always true, this is what the data would look like for a marathon.  Every single man, from the fastest to the slowest, would be faster than every single woman, from the fastest to the slowest.  Notably, the slowest man would still be faster than the fastest woman.  There would be zero overlap of the two bell curves.",
+    final:true },
+  { act:1, actName:"Setup", visual:"V1\u2192V2", visualNote:"Same file as beat 2, with interactive=1: Play/Pause/Reset drive the same drawChart(t) function from t=0 to t=1",
+    visualIframe:"assets/overlap_chart.html?interactive=1",
+    title:"In Reality\u2026",
+    body:"There is a high degree of overlap.  But what can one conclude from this overlap?",
+    final:true },
+
+  // ACT 2 — The winner fallacy
+  { act:2, actName:"Winner Fallacy", visual:"V2", visualNote:"Same chart file, real data settled, with fastest man/woman marked (dashed line + dot + label)",
+    visualIframe:"assets/overlap_chart.html?scene=winner",
+    title:"The Overall Winner Was a Man",
+    body:"The statement that \u201cmen are faster runners than women\u201d is typically supported by the single fact that the fastest man was, in fact, faster than the fastest woman.",
+    final:true },
+  { act:2, actName:"Winner Fallacy", visual:"V2\u2192V2b", visualNote:"Same chart file: wipe sweeps to her line, live counter climbs to 0.05%, then reveals the 99.95% callout",
+    visualIframe:"assets/overlap_chart.html?interactive=1&scene=wipe",
+    title:"Watch What Her Time Actually Means",
+    body:"But that same \u201cslower\u201d woman was faster than 99.95% of all men in the race.",
+    final:true },
+
+  // ACT 3 — The median fallacy
+  { act:3, actName:"Median Fallacy", visual:"V2c", visualNote:"Same chart file, real data settled, with the two medians marked (dashed line + dot + label, no winner markers)",
+    visualIframe:"assets/overlap_chart.html?scene=median",
+    title:"Male Median Versus Female Median",
+    body:"The same kind of claim can be made using the median instead of the winner: the median man finished in 255.4 minutes, the median woman in 292.3 minutes \u2014 a real, nearly 37-minute gap. [placeholder]" },
+  { act:3, actName:"Median Fallacy", visual:"V2c\u2192V2c-wipe", visualNote:"Same chart file: two sequential wipes \u2014 red (women beating median man) then blue (men losing to median woman) \u2014 each with its own live counter",
+    visualIframe:"assets/overlap_chart.html?interactive=1&scene=medianWipe",
+    title:"Who\u2019s on the Wrong Side of That Line?",
+    body:"4,626 women (27.4%) beat the median man.  6,567 men (27.7%) lost to the median woman. [placeholder]" },
+
+  // ACT 4 — Outsider's view
+  { act:4, actName:"Outsider\u2019s View", visual:"V2c+", visualNote:"NEW \u2014 callout overlay on the median chart: marks fastest-man, fastest-woman, median-man, median-woman as stand-ins, then fades",
+    title:"The False Proxies",
+    body:"The fastest man stood in for every man. The fastest woman stood in for every woman. The median man and median woman stood in for you \u2014 without ever being you. What if we asked about two real, random individuals instead? [placeholder]" },
+  { act:4, actName:"Outsider\u2019s View", visual:"V3", visualNote:"CDF pair draws in",
+    title:"The Actual Question \u2014 From Outside",
+    body:"Pick one random woman. Pick one random man. What\u2019s the probability she\u2019s faster? [placeholder]" },
+  { act:4, actName:"Outsider\u2019s View", visual:"V3", visualNote:"AUC curve traces, settles on the split",
+    title:"33.2% / 66.8%",
+    body:"AUC = 0.668. Nothing about the data changed \u2014 only the question did. [placeholder]" },
+  { act:4, actName:"Outsider\u2019s View", visual:"V4", visualNote:"Reliability benchmark bar-table \u2014 now closes Act 4",
+    title:"How Reliable Is That, Really?",
+    body:"Measured against medicine, credit scoring, marketing thresholds \u2014 weak to poor by every real-stakes standard. It\u2019s real enough that betting on the man wins about two times in three \u2014 but not reliable enough to tell you anything about the one person actually in front of you. [placeholder]" },
+
+  // ACT 5 — Insider's view
+  { act:5, actName:"Insider\u2019s View", visual:"V3", visualNote:"Holds from beats 12\u201313 \u2014 add 2\u20133 example pairings called out on the existing AUC chart (e.g. elite man vs. recreational woman = near-lock; recreational man vs. elite woman = near-lock the other way), no new chart needed",
+    title:"Averaged Across How Many Pairings?",
+    body:"That 33.2% is itself an average. Draw a fast woman against a slow man and she\u2019s a near-certain winner. Draw her against an elite man and she isn\u2019t. Some individual pairings land far above 33%, some far below \u2014 33.2% is only their average, not a fact about the two people actually in front of you. [placeholder]" },
+  { act:5, actName:"Insider\u2019s View", visual:"V2\u2192V6", visualNote:"Two-line \u2192 scatter dissolve plays (new build)",
+    title:"Strip the Group Lines Away",
+    body:"So ask something different \u2014 not the odds of one random draw, but what\u2019s actually true, across the board, for every runner: beaten by, tied with, lost to someone of the other sex. No exceptions, outside 13 men. [placeholder]" },
+  { act:5, actName:"Insider\u2019s View", visual:"V6", visualNote:"Settled \u2014 quiet scatter, no overlay",
+    title:"This Is the Real Data",
+    body:"40,651 individuals. [placeholder]" },
+  { act:5, actName:"Insider\u2019s View", visual:"V6\u2192V7", visualNote:"Purple-zone sliver \u2014 vertical line at fastest woman\u2019s time",
+    title:"Revisiting the 13 Men",
+    body:"0.055% of the field \u2014 the only place \u201cfastest man wins\u201d logic actually holds. [placeholder]" },
+  { act:5, actName:"Insider\u2019s View", visual:"V7", visualNote:"Purple-zone wash across the rest of the field",
+    title:"Below That Line, Everyone",
+    body:"Beaten by, tied with, lost to someone of the other sex \u2014 across the board, for 99.9%+ of the field. No exceptions, outside those 13 men. This is the insider\u2019s answer. [placeholder]" },
+  { act:5, actName:"Insider\u2019s View", visual:"V7", visualNote:"Visual holds \u2014 transition beat",
+    title:"Not Just Win Some, Lose Some",
+    body:"It\u2019s closer than that. [placeholder]" },
+  { act:5, actName:"Insider\u2019s View", visual:"V7\u2192V5", visualNote:"Precision rings build in",
+    title:"Tied",
+    body:"96.0% within 4.1s / 97.4% within 7.5s / 99.0% within 20.0s of a member of the opposite sex. [placeholder]" },
+  { act:5, actName:"Insider\u2019s View", visual:"V5", visualNote:"Olympic comparison annotation",
+    title:"The Same Precision as an Olympic Tie",
+    body:"7.5 seconds \u2014 the same proportional precision as a 100m dash tie (0.01s). [placeholder]" },
+  { act:5, actName:"Insider\u2019s View", visual:"V2", visualNote:"Returns to the two-line chart, now annotated retrospectively",
+    title:"You Couldn\u2019t Have Seen This Back There",
+    body:"\u2018Higher on the page\u2019 read as \u2018ahead\u2019 \u2014 it was just a count. [placeholder]" },
+  { act:5, actName:"Insider\u2019s View", visual:"V7", visualNote:"Or V2c-on-scatter \u2014 median line gets a callout",
+    title:"The Median Isn\u2019t a Fact About You",
+    body:"It\u2019s a boundary made entirely of other people. [placeholder]" },
+  { act:5, actName:"Insider\u2019s View", visual:"V7", visualNote:"Visual holds",
+    title:"The Above-Median Man\u2019s Objection",
+    body:"And why it fails on its own terms. [placeholder]" },
+  { act:5, actName:"Insider\u2019s View", visual:"V6", visualNote:"Back to the quiet scatter",
+    title:"Every Sexist Generalization Does This",
+    body:"Real group asymmetry, applied to one person as if it were a fact about them. [placeholder]" },
+  { act:5, actName:"Insider\u2019s View", visual:"V6", visualNote:"Visual holds",
+    title:"Why One-v-One Is the Honest Model",
+    body:"Not a simplified version of the outsider\u2019s question \u2014 a more faithful one. [placeholder]" },
+  { act:5, actName:"Insider\u2019s View", visual:"V6", visualNote:"Final resting image",
+    title:"Not Better. Not Worse. Tied.",
+    body:"The average is real. The certainty isn\u2019t. [placeholder \u2014 callback to 4,626 / 6,567]" },
+];
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const ACT_NAMES = ["Setup", "Winner Fallacy", "Median Fallacy", "Outsider\u2019s View", "Insider\u2019s View"];
+let i = 0;
+
+const actBar = document.getElementById('actBar');
+ACT_NAMES.forEach((name, idx) => {
+  const seg = document.createElement('div');
+  seg.className = 'act-seg';
+  seg.textContent = (idx + 1) + '. ' + name;
+  seg.dataset.act = idx + 1;
+  actBar.appendChild(seg);
+});
+
+const beatMeta = document.getElementById('beatMeta');
+const beatTitle = document.getElementById('beatTitle');
+const beatBody = document.getElementById('beatBody');
+const beatFlag = document.getElementById('beatFlag');
+const beatCaption = document.getElementById('beatCaption');
+const beatStatus = document.getElementById('beatStatus');
+const visualCard = document.getElementById('visualCard');
+const visualTag = document.getElementById('visualTag');
+const visualNote = document.getElementById('visualNote');
+const visualStatus = document.getElementById('visualStatus');
+const beatProgress = document.getElementById('beatProgress');
+const beatCount = document.getElementById('beatCount');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+
+BEATS.forEach((b, idx) => {
+  const dot = document.createElement('div');
+  dot.className = 'dot';
+  dot.dataset.idx = idx;
+  beatProgress.appendChild(dot);
+});
+
+function render() {
+  const b = BEATS[i];
+  const prevVisual = i > 0 ? BEATS[i - 1].visual : null;
+  const changed = b.visual !== prevVisual;
+
+  // act bar
+  document.querySelectorAll('.act-seg').forEach(seg => {
+    const a = parseInt(seg.dataset.act, 10);
+    seg.classList.toggle('current', a === b.act);
+    seg.classList.toggle('done', a < b.act);
+  });
+
+  // text pane
+  beatMeta.innerHTML = `Act ${b.act} <span class="sep">\u00b7</span> <span class="act-name">${b.actName}</span>`;
+  beatTitle.textContent = b.title;
+  beatBody.textContent = b.body;
+  beatBody.classList.toggle('placeholder', !b.final);
+  beatStatus.textContent = b.final ? 'final copy' : 'draft';
+  beatStatus.className = 'beat-status ' + (b.final ? 'final' : 'draft');
+  if (b.caption) {
+    beatCaption.style.display = 'block';
+    beatCaption.textContent = b.caption;
+  } else {
+    beatCaption.style.display = 'none';
+  }
+  if (b.flag) {
+    beatFlag.style.display = 'block';
+    beatFlag.textContent = '\u26a0 ' + b.flag;
+  } else {
+    beatFlag.style.display = 'none';
+  }
+
+  // visual pane
+  visualTag.textContent = b.visual;
+  visualNote.textContent = b.visualNote;
+  visualCard.classList.toggle('changed', changed);
+  visualStatus.textContent = changed ? 'new visual' : 'holds';
+  visualStatus.className = 'visual-status ' + (changed ? 'new' : 'hold');
+
+  // nav
+  document.querySelectorAll('.dot').forEach((d, idx) => {
+    d.classList.toggle('current', idx === i);
+    d.classList.toggle('done', idx < i);
+  });
+  beatCount.textContent = `${i + 1} / ${BEATS.length}`;
+  prevBtn.disabled = i === 0;
+  nextBtn.disabled = i === BEATS.length - 1;
+
+  // real image / iframe vs. placeholder in the visual pane
+  const existingImg = visualCard.querySelector('img');
+  if (existingImg) existingImg.remove();
+  const existingFrame = visualCard.querySelector('iframe');
+  if (existingFrame) existingFrame.remove();
+  if (b.visualIframe) {
+    visualTag.style.display = 'none';
+    visualNote.style.display = 'none';
+    const frame = document.createElement('iframe');
+    frame.src = b.visualIframe;
+    visualCard.appendChild(frame);
+    visualCard.classList.remove('changed');
+    visualCard.style.borderStyle = 'solid';
+  } else if (b.visualImg) {
+    visualTag.style.display = 'none';
+    visualNote.style.display = 'none';
+    const img = document.createElement('img');
+    img.src = b.visualImg;
+    img.alt = b.visualNote || '';
+    visualCard.appendChild(img);
+    visualCard.classList.remove('changed');
+    visualCard.style.borderStyle = 'solid';
+  } else {
+    visualTag.style.display = '';
+    visualNote.style.display = '';
+    visualCard.style.borderStyle = 'dashed';
+  }
+
+  beatBody.scrollTop = 0;
+  document.querySelector('.beat-body-wrap').scrollTop = 0;
+}
+
+function go(delta) {
+  const next = i + delta;
+  if (next < 0 || next >= BEATS.length) return;
+  i = next;
+  render();
+}
+
+prevBtn.addEventListener('click', () => go(-1));
+nextBtn.addEventListener('click', () => go(1));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') go(1);
+  if (e.key === 'ArrowLeft') go(-1);
+});
+
+render();
+</script>
+
+</body>
+</html>
