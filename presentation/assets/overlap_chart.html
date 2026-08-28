@@ -114,9 +114,9 @@ function drawChart(svg, t) {
     transform: "rotate(-90)"
   }, "Number of runners");
 
-  const title = t >= 0.999
-    ? "2022 London Marathon Finish Times by Gender"
-    : "Hypothetical Marathon: What \u201cHe\u2019s Faster Because He\u2019s a Man\u201d Would Require";
+  const title = t <= 0
+    ? "Fictional Marathon: What \u201cHe\u2019s Faster than Her Because He\u2019s a Man\u201d Would Look Like"
+    : (t >= 0.999 ? "2022 London Marathon Finish Times by Gender" : "");
   elInner("text", {
     x: W / 2, y: 38, "text-anchor": "middle", "font-size": 24, "font-weight": 700, fill: "#000"
   }, title);
@@ -323,7 +323,17 @@ function drawMedianWipeScene(svg, t) {
 
   const redEvalX = Math.min(wipeX, MEDIAN_MAN_X);        // freezes past the median-man line
   const womenBeatPct = cumPctBelow(DATA.women_real, womenTotal, redEvalX);
-  const menLostPct = wipeX <= MEDIAN_WOMAN_X ? 0 : cumPctBelow(DATA.men_real, menTotal, wipeX) - cumPctBelow(DATA.men_real, menTotal, MEDIAN_WOMAN_X);
+
+  // menLostPct: raw sweep progress (xMin..xMax visible on chart) undercounts
+  // by the small tail of men who finish even later than x=450 (off-chart).
+  // The true figure is 100% minus everyone below the median-woman line;
+  // rescale the visible sweep's progress so it lands exactly on that true
+  // total by the time the wipe reaches the chart's right edge.
+  const menTrueTarget = 100 - cumPctBelow(DATA.men_real, menTotal, MEDIAN_WOMAN_X);
+  const menRawAtXMax = cumPctBelow(DATA.men_real, menTotal, xMax) - cumPctBelow(DATA.men_real, menTotal, MEDIAN_WOMAN_X);
+  const menCorrection = menTrueTarget / menRawAtXMax;
+  const menLostPct = wipeX <= MEDIAN_WOMAN_X ? 0 :
+    (cumPctBelow(DATA.men_real, menTotal, wipeX) - cumPctBelow(DATA.men_real, menTotal, MEDIAN_WOMAN_X)) * menCorrection;
 
   // red shading: women's curve, xMin -> min(wipeX, median-man) -- stops growing once frozen
   const shadeIdx1 = DATA.centers.map((c, i) => i).filter(i => DATA.centers[i] >= xMin && DATA.centers[i] <= redEvalX);
@@ -345,7 +355,7 @@ function drawMedianWipeScene(svg, t) {
   }
 
   const lineColor = wipeX <= MEDIAN_MAN_X ? "#B2182B" : (wipeX <= MEDIAN_WOMAN_X ? "#888" : "#2166AC");
-  el(svg, "line", { x1: xScale(wipeX), x2: xScale(wipeX), y1: marginT, y2: marginT + plotH, stroke: lineColor, "stroke-width": 2 });
+  if (wipeX > xMin) el(svg, "line", { x1: xScale(wipeX), x2: xScale(wipeX), y1: marginT, y2: marginT + plotH, stroke: lineColor, "stroke-width": 2 });
 
   const boxW = 340, boxH = 64, gap = 16;
   const boxX = W / 2 - boxW / 2;
@@ -417,7 +427,7 @@ function drawWipeScene(svg, t) {
   path += "L" + xScale(wipeX).toFixed(2) + "," + yScale(0).toFixed(2) + " Z";
   el(svg, "path", { d: path, fill: "#2166AC", opacity: 0.22 });
 
-  el(svg, "line", { x1: xScale(wipeX), x2: xScale(wipeX), y1: marginT, y2: marginT + plotH, stroke: "#2166AC", "stroke-width": 2 });
+  if (wipeX > xMin) el(svg, "line", { x1: xScale(wipeX), x2: xScale(wipeX), y1: marginT, y2: marginT + plotH, stroke: "#2166AC", "stroke-width": 2 });
 
   // two matching blue counter boxes, stacked vertically, centered as a pair
   // on the chart width, first box kept at the original vertical position
@@ -458,8 +468,7 @@ if (INTERACTIVE) {
       progressEl.textContent = t >= 0.999 ? "Both counts complete" : "Sweeping through the field\u2026 " + Math.round(t*100) + "%";
       return;
     }
-    if (t <= 0.001) progressEl.textContent = "Hypothetical: zero overlap";
-    else if (t >= 0.999) progressEl.textContent = "Real data: 2022 London Marathon";
+    if (t >= 0.999) progressEl.textContent = "Real data: 2022 London Marathon";
     else progressEl.textContent = "Merging toward reality\u2026 " + Math.round(t*100) + "%";
   }
 
@@ -501,6 +510,8 @@ if (INTERACTIVE) {
     animId = requestAnimationFrame(step);
   });
 
+  const initialLabel = SCENE === 'wipe' || SCENE === 'medianWipe' ? "" : "Fictional: Zero Overlap";
+
   document.getElementById('resetBtn').addEventListener('click', function() {
     if (animId) cancelAnimationFrame(animId);
     isPlaying = false;
@@ -508,9 +519,10 @@ if (INTERACTIVE) {
     startTime = null;
     playBtn.textContent = "Play";
     renderFrame(svg, 0);
-    progressEl.textContent = "";
+    progressEl.textContent = initialLabel;
   });
 
+  progressEl.textContent = initialLabel;
   renderFrame(svg, 0);
 } else if (SCENE === 'winner') {
   // beat 4: real data, fully settled, with fastest man/woman marked
@@ -520,6 +532,10 @@ if (INTERACTIVE) {
   // beat 6: real data, fully settled, with the two medians marked (no winner markers)
   drawChart(svg, 1);
   drawMedianMarkers(svg);
+} else if (SCENE === 'real') {
+  // new beat between 3 and 4: real data, fully settled, no markers at all --
+  // identical to what beat 3's animation looks like once it finishes playing
+  drawChart(svg, 1);
 } else {
   // beat 2: identical chart, frame 0, control bar reserved but empty
   drawChart(svg, 0);

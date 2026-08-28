@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Actual Question -- Outsider's View</title>
+<style>
+  body { margin:0; background:#fafafa; font-family: -apple-system, "Calibri", "Segoe UI", sans-serif; }
+  #wrap { max-width: 980px; margin: 0 auto; background:#fff; }
+  #chart { width:100%; height:auto; display:block; }
+  #controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 60px;
+    padding: 0 24px;
+    box-sizing: border-box;
+  }
+  .btn {
+    background: #1B2A4A;
+    color: white;
+    border: none;
+    padding: 9px 22px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn:hover { background: #24365E; }
+  .btn.secondary { background: #888; }
+  #progress { font-size: 12.5px; color: #888; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <svg id="chart" viewBox="0 0 1300 800"></svg>
+  <div id="controls"></div>
+</div>
+<script>
+const DATA = {"centers": [62.5, 67.5, 72.5, 77.5, 82.5, 87.5, 92.5, 97.5, 102.5, 107.5, 112.5, 117.5, 122.5, 127.5, 132.5, 137.5, 142.5, 147.5, 152.5, 157.5, 162.5, 167.5, 172.5, 177.5, 182.5, 187.5, 192.5, 197.5, 202.5, 207.5, 212.5, 217.5, 222.5, 227.5, 232.5, 237.5, 242.5, 247.5, 252.5, 257.5, 262.5, 267.5, 272.5, 277.5, 282.5, 287.5, 292.5, 297.5, 302.5, 307.5, 312.5, 317.5, 322.5, 327.5, 332.5, 337.5, 342.5, 347.5, 352.5, 357.5, 362.5, 367.5, 372.5, 377.5, 382.5, 387.5, 392.5, 397.5, 402.5, 407.5, 412.5, 417.5, 422.5, 427.5, 432.5, 437.5, 442.5, 447.5, 452.5, 457.5, 462.5, 467.5, 472.5, 477.5], "men_cdf": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.004, 0.034, 0.051, 0.076, 0.148, 0.405, 0.759, 1.439, 2.287, 3.506, 5.008, 7.569, 9.244, 10.957, 12.835, 15.071, 17.231, 20.223, 22.885, 25.725, 29.142, 32.53, 36.26, 40.855, 43.783, 46.77, 49.825, 53.053, 56.394, 59.787, 62.634, 65.512, 68.356, 71.157, 73.984, 76.663, 78.71, 80.748, 82.528, 84.368, 86.026, 87.604, 88.975, 90.216, 91.397, 92.443, 93.448, 94.35, 95.055, 95.616, 96.198, 96.667, 97.173, 97.608, 97.949, 98.186, 98.477, 98.7, 98.92, 99.101, 99.228, 99.321, 99.443, 99.532, 99.612, 99.696, 99.743, 99.827, 99.865, 99.895, 99.941, 100.0], "women_cdf": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.036, 0.053, 0.059, 0.059, 0.095, 0.143, 0.303, 0.452, 0.713, 1.111, 1.646, 2.353, 3.168, 4.38, 5.836, 7.476, 9.241, 11.208, 13.496, 16.099, 19.207, 21.626, 24.348, 27.295, 29.833, 32.882, 36.162, 39.08, 42.2, 45.415, 48.785, 51.911, 55.328, 58.299, 60.926, 63.57, 66.328, 69.192, 71.861, 74.392, 76.71, 78.962, 81.06, 83.057, 84.982, 86.718, 88.192, 89.654, 90.925, 92.09, 93.112, 93.968, 94.776, 95.382, 96.054, 96.595, 97.106, 97.599, 97.932, 98.336, 98.615, 98.823, 99.037, 99.216, 99.376, 99.542, 99.703, 99.857, 100.0], "roc_fpr": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0004, 0.0005, 0.0006, 0.0006, 0.0009, 0.0014, 0.003, 0.0045, 0.0071, 0.0111, 0.0165, 0.0235, 0.0317, 0.0438, 0.0584, 0.0748, 0.0924, 0.1121, 0.135, 0.161, 0.1921, 0.2163, 0.2435, 0.273, 0.2983, 0.3288, 0.3616, 0.3908, 0.422, 0.4541, 0.4878, 0.5191, 0.5533, 0.583, 0.6093, 0.6357, 0.6633, 0.6919, 0.7186, 0.7439, 0.7671, 0.7896, 0.8106, 0.8306, 0.8498, 0.8672, 0.8819, 0.8965, 0.9093, 0.9209, 0.9311, 0.9397, 0.9478, 0.9538, 0.9605, 0.9659, 0.9711, 0.976, 0.9793, 0.9834, 0.9861, 0.9882, 0.9904, 0.9922, 0.9938, 0.9954, 0.997, 0.9986, 1.0, 1.0], "roc_tpr": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0003, 0.0005, 0.0008, 0.0015, 0.0041, 0.0076, 0.0144, 0.0229, 0.0351, 0.0501, 0.0757, 0.0924, 0.1096, 0.1284, 0.1507, 0.1723, 0.2022, 0.2289, 0.2573, 0.2914, 0.3253, 0.3626, 0.4085, 0.4378, 0.4677, 0.4983, 0.5305, 0.5639, 0.5979, 0.6263, 0.6551, 0.6836, 0.7116, 0.7398, 0.7666, 0.7871, 0.8075, 0.8253, 0.8437, 0.8603, 0.876, 0.8897, 0.9022, 0.914, 0.9244, 0.9345, 0.9435, 0.9506, 0.9562, 0.962, 0.9667, 0.9717, 0.9761, 0.9795, 0.9819, 0.9848, 0.987, 0.9892, 0.991, 0.9923, 0.9932, 0.9944, 0.9953, 0.9961, 0.997, 0.9974, 0.9983, 0.9986, 0.999, 0.9994, 1.0, 1.0]};
+const params = new URLSearchParams(window.location.search);
+const INTERACTIVE = params.get('interactive') === '1';
+const SCENE = params.get('scene');
+
+const NS = "http://www.w3.org/2000/svg";
+const W = 1300, H = 800;
+
+function el(svg, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e);
+  return e;
+}
+function clearSvg(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
+
+// =========================================================================
+// Beat 10: CDF pair -- cumulative % of each field finished, by time.
+// =========================================================================
+function drawCdfChart(svg) {
+  clearSvg(svg);
+  const marginL = 100, marginR = 40, marginT = 70, marginB = 80;
+  const plotW = W - marginL - marginR, plotH = H - marginT - marginB;
+  const xMin = 100, xMax = 450, yMax = 100;
+  const xScale = v => marginL + (v - xMin) / (xMax - xMin) * plotW;
+  const yScale = v => marginT + plotH - (v / yMax) * plotH;
+
+  el(svg, "text", { x: W/2, y: 38, "text-anchor": "middle", "font-size": 24, "font-weight": 700, fill: "#000" },
+    "What Share of Each Field Has Finished, by Time?");
+
+  for (let v = 100; v <= 450; v += 50) {
+    const x = xScale(v);
+    el(svg, "line", { x1: x, x2: x, y1: marginT + plotH, y2: marginT + plotH + 8, stroke: "#999" });
+    el(svg, "text", { x: x, y: marginT + plotH + 30, "text-anchor": "middle", "font-size": 16, fill: "#666" }, v);
+  }
+  el(svg, "line", { x1: marginL, x2: marginL + plotW, y1: marginT + plotH, y2: marginT + plotH, stroke: "#111", "stroke-width": 1.8 });
+  for (let v = 0; v <= 100; v += 20) {
+    const y = yScale(v);
+    el(svg, "line", { x1: marginL - 8, x2: marginL, y1: y, y2: y, stroke: "#999" });
+    el(svg, "text", { x: marginL - 14, y: y + 5, "text-anchor": "end", "font-size": 16, fill: "#666" }, v + "%");
+  }
+  el(svg, "line", { x1: marginL, x2: marginL, y1: marginT, y2: marginT + plotH, stroke: "#111", "stroke-width": 1.8 });
+  el(svg, "text", { x: marginL + plotW/2, y: H - 22, "text-anchor": "middle", "font-size": 17, fill: "#555" }, "Finish time (minutes)");
+  el(svg, "text", { x: -(marginT + plotH/2), y: 34, "text-anchor": "middle", "font-size": 17, fill: "#555", transform: "rotate(-90)" }, "Cumulative % finished");
+
+  function path(values) {
+    let d = "";
+    DATA.centers.forEach((c, i) => {
+      const x = xScale(c), y = yScale(values[i]);
+      d += (i === 0 ? "M" : "L") + x.toFixed(2) + "," + y.toFixed(2) + " ";
+    });
+    return d;
+  }
+  el(svg, "path", { d: path(DATA.men_cdf), fill: "none", stroke: "#2166AC", "stroke-width": 3.5 });
+  el(svg, "path", { d: path(DATA.women_cdf), fill: "none", stroke: "#B2182B", "stroke-width": 3.5 });
+
+  const legW = 340, legH = 92, legX = marginL + plotW - legW, legY = marginT + 8;
+  el(svg, "rect", { x: legX, y: legY, width: legW, height: legH, fill: "#fff", stroke: "#d6d6d6", rx: 4 });
+  [["#2166AC", "Men (23,745 runners)"], ["#B2182B", "Women (16,906 runners)"]].forEach((row, i) => {
+    const ly = legY + 30 + i * 34;
+    el(svg, "line", { x1: legX + 18, x2: legX + 50, y1: ly, y2: ly, stroke: row[0], "stroke-width": 3.5 });
+    el(svg, "text", { x: legX + 60, y: ly + 6, "font-size": 16, fill: "#222" }, row[1]);
+  });
+}
+
+// =========================================================================
+// Beat 11: the ROC/AUC curve. TPR = men_cdf, FPR = women_cdf -- using
+// "finished fast" to predict "is a man". AUC of this curve = P(man faster)
+// = 0.668, matching the stated 66.8%/33.2% split exactly (computed
+// independently from the same binned data: 0.6677).
+// =========================================================================
+function drawRocChart(svg, t) {
+  clearSvg(svg);
+  const marginL = 100, marginR = 60, marginT = 70, marginB = 130;
+  const size = Math.min(W - marginL - marginR, H - marginT - marginB);
+  const plotW = size, plotH = size;
+  const marginLAdj = marginL + (W - marginL - marginR - plotW) / 2;
+  const xScale = v => marginLAdj + v * plotW;
+  const yScale = v => marginT + plotH - v * plotH;
+
+  el(svg, "text", { x: W/2, y: 38, "text-anchor": "middle", "font-size": 24, "font-weight": 700, fill: "#000" },
+    "The Actual Question: Pick One Random Man, One Random Woman");
+
+  // axes
+  el(svg, "line", { x1: marginLAdj, x2: marginLAdj + plotW, y1: marginT + plotH, y2: marginT + plotH, stroke: "#111", "stroke-width": 1.8 });
+  el(svg, "line", { x1: marginLAdj, x2: marginLAdj, y1: marginT, y2: marginT + plotH, stroke: "#111", "stroke-width": 1.8 });
+  for (let v = 0; v <= 100; v += 20) {
+    const fv = v/100;
+    el(svg, "text", { x: xScale(fv), y: marginT + plotH + 28, "text-anchor": "middle", "font-size": 15, fill: "#666" }, v + "%");
+    el(svg, "text", { x: marginLAdj - 14, y: yScale(fv) + 5, "text-anchor": "end", "font-size": 15, fill: "#666" }, v + "%");
+  }
+  el(svg, "text", { x: marginLAdj + plotW/2, y: marginT + plotH + 48, "text-anchor": "middle", "font-size": 16, fill: "#555" }, "% of women finished by that time");
+  el(svg, "text", { x: -(marginT + plotH/2), y: marginLAdj - 55, "text-anchor": "middle", "font-size": 16, fill: "#555", transform: "rotate(-90)" }, "% of men finished by that time");
+
+  // diagonal reference (AUC = 0.5, "no difference between genders")
+  el(svg, "line", { x1: xScale(0), x2: xScale(1), y1: yScale(0), y2: yScale(1), stroke: "#aaa", "stroke-width": 1.5, "stroke-dasharray": "6,5" });
+  el(svg, "text", { x: xScale(0.62), y: yScale(0.55), "font-size": 13, fill: "#999", "font-style": "italic" }, "if gender made no difference");
+
+  // The curve starts exactly on the diagonal (as if gender made no
+  // difference) and bows outward to its true shape as t goes 0 -> 1.
+  // Each point's y-value is interpolated between the diagonal (y = x)
+  // and its real value, rather than tracing the curve's length --
+  // the whole curve is present from the first frame, just flat at first.
+  const n = DATA.roc_fpr.length;
+  let d = "";
+  let areaD = "";
+  for (let i = 0; i < n; i++) {
+    const fx = DATA.roc_fpr[i];
+    const yAtRest = fx;               // diagonal value at this x
+    const yTrue = DATA.roc_tpr[i];
+    const yNow = yAtRest + (yTrue - yAtRest) * t;
+    const x = xScale(fx), y = yScale(yNow);
+    d += (i === 0 ? "M" : "L") + x.toFixed(2) + "," + y.toFixed(2) + " ";
+    areaD += (i === 0 ? "M" : "L") + x.toFixed(2) + "," + y.toFixed(2) + " ";
+  }
+  areaD += "L" + xScale(1).toFixed(2) + "," + yScale(0).toFixed(2) + " ";
+  areaD += "L" + xScale(0).toFixed(2) + "," + yScale(0).toFixed(2) + " Z";
+  el(svg, "path", { d: areaD, fill: "#2166AC", opacity: 0.18 });
+  el(svg, "path", { d: d, fill: "none", stroke: "#2166AC", "stroke-width": 3.5 });
+
+  // Since each point's y is a linear interpolation between the diagonal
+  // (area = exactly 0.5) and the true curve (area = 0.668), the area under
+  // the interpolated curve is exactly the same linear interpolation --
+  // no need to re-integrate every frame, and it stays perfectly consistent
+  // with what's drawn.
+  const blueAuc = 50 + (66.8 - 50) * t;
+  const redAuc = 100 - blueAuc;
+
+  const boxW = 235, boxH = 74;
+  function statBox(x, y, color, label, value) {
+    el(svg, "rect", { x: x, y: y, width: boxW, height: boxH, fill: "#ffffff", stroke: color, "stroke-width": 1.5, rx: 6 });
+    el(svg, "text", { x: x + 14, y: y + 26, "font-size": 13.5, fill: "#333" }, label);
+    el(svg, "text", { x: x + 14, y: y + 58, "font-size": 27, "font-weight": 700, fill: color }, value.toFixed(1) + "%");
+  }
+  // blue and red boxes are mirror images of each other across the y=x
+  // diagonal (center (0.78,0.25) and (0.25,0.78)) -- the segment joining
+  // their centers is therefore exactly perpendicular to the diagonal.
+  // Blue sits below the diagonal, which is always clear of the curve for
+  // any t; red sits above the fully-bowed curve, verified against the
+  // actual curve data (not just the diagonal) since that's the tightest case.
+  statBox(xScale(0.584), yScale(0.3115), "#2166AC", "AUC (probability he\u2019s faster):", blueAuc);
+  statBox(xScale(0.054), yScale(0.8415), "#B2182B", "Probability she\u2019s faster:", redAuc);
+}
+
+// =========================================================================
+// Beat 12: reliability benchmark table -- 66.8% AUC measured against
+// real-world thresholds from medicine, the specific Hosmer & Lemeshow
+// clinical discrimination scale, credit scoring, and marketing.
+// =========================================================================
+function drawReliabilityChart(svg) {
+  clearSvg(svg);
+  const marginL = 50, marginR = 50;
+  const tableW = W - marginL - marginR;
+
+  el(svg, "text", { x: marginL, y: 62, "font-size": 40, "font-weight": 700, fill: "#1B2A4A" },
+    "How Reliable Is 66.8%, Really?");
+
+  const col1X = marginL, col1W = tableW * 0.46;
+  const col2X = marginL + col1W, col2W = tableW * 0.28;
+  const col3X = col2X + col2W, col3W = tableW - col1W - col2W;
+
+  const headerY = 110, headerH = 62;
+  el(svg, "rect", { x: marginL, y: headerY, width: tableW, height: headerH, fill: "#1B2A4A" });
+  el(svg, "text", { x: col1X + 24, y: headerY + headerH/2 + 8, "font-size": 21, "font-weight": 700, fill: "#fff" }, "Domain");
+  el(svg, "text", { x: col2X + col2W/2, y: headerY + headerH/2 + 8, "text-anchor": "middle", "font-size": 21, "font-weight": 700, fill: "#fff" }, "Bar for \u201cusable\u201d");
+  el(svg, "text", { x: col3X + col3W/2, y: headerY + headerH/2 + 8, "text-anchor": "middle", "font-size": 21, "font-weight": 700, fill: "#fff" }, "Where 0.668 Lands");
+
+  const rows = [
+    { domain: "Medicine (diagnostic tests)", bar: "0.95+ typically required", where: "Far below threshold" },
+    { domain: "Clinical scale (Hosmer & Lemeshow)", bar: "0.70+ = \u201cacceptable\u201d", where: "Poor discrimination (0.5\u20130.7)" },
+    { domain: "Credit scoring / lending", bar: "0.68\u20130.73 in practice", where: "Right at the real-world floor" },
+    { domain: "Marketing (low-stakes)", bar: "~0.60 sometimes usable", where: "Clears this bar easily" },
+  ];
+  const rowH = 78;
+  rows.forEach((r, i) => {
+    const y = headerY + headerH + i * rowH;
+    if (i % 2 === 1) el(svg, "rect", { x: marginL, y: y, width: tableW, height: rowH, fill: "#f5f5f5" });
+    el(svg, "text", { x: col1X + 24, y: y + rowH/2 + 8, "font-size": 20, fill: "#222" }, r.domain);
+    el(svg, "text", { x: col2X + col2W/2, y: y + rowH/2 + 8, "text-anchor": "middle", "font-size": 19, fill: "#555" }, r.bar);
+    el(svg, "text", { x: col3X + col3W/2, y: y + rowH/2 + 8, "text-anchor": "middle", "font-size": 19, "font-weight": 700, fill: "#B2182B" }, r.where);
+  });
+}
+
+// =========================================================================
+// display logic
+// =========================================================================
+const svg = document.getElementById('chart');
+const controlsDiv = document.getElementById('controls');
+
+function easeInOutCubic(x) { return x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x+2, 3)/2; }
+
+if (SCENE === 'reliability') {
+  drawReliabilityChart(svg);
+} else if (SCENE === 'roc' && INTERACTIVE) {
+  controlsDiv.innerHTML = `
+    <button class="btn" id="playBtn">Play</button>
+    <button class="btn secondary" id="resetBtn">Reset</button>
+    <div id="progress"></div>
+  `;
+  let animId = null, startTime = null, elapsedAtPause = 0, lastElapsed = 0, isPlaying = false;
+  const DURATION = 3200;
+  const playBtn = document.getElementById('playBtn');
+  const progressEl = document.getElementById('progress');
+
+  function step(ts) {
+    if (!startTime) startTime = ts - elapsedAtPause;
+    const elapsed = ts - startTime;
+    lastElapsed = elapsed;
+    const rawT = Math.min(elapsed / DURATION, 1);
+    const t = easeInOutCubic(rawT);
+    drawRocChart(svg, t);
+    progressEl.textContent = rawT >= 1 ? "Curve complete" : "Tracing the curve\u2026 " + Math.round(rawT*100) + "%";
+    if (rawT < 1) {
+      animId = requestAnimationFrame(step);
+    } else {
+      isPlaying = false;
+      elapsedAtPause = 0;
+      playBtn.textContent = "Play";
+    }
+  }
+  playBtn.addEventListener('click', function() {
+    if (isPlaying) {
+      isPlaying = false;
+      elapsedAtPause = lastElapsed;
+      if (animId) cancelAnimationFrame(animId);
+      playBtn.textContent = "Play";
+      return;
+    }
+    isPlaying = true;
+    playBtn.textContent = "Pause";
+    startTime = null;
+    if (animId) cancelAnimationFrame(animId);
+    animId = requestAnimationFrame(step);
+  });
+  document.getElementById('resetBtn').addEventListener('click', function() {
+    if (animId) cancelAnimationFrame(animId);
+    isPlaying = false;
+    elapsedAtPause = 0;
+    startTime = null;
+    playBtn.textContent = "Play";
+    drawRocChart(svg, 0);
+    progressEl.textContent = "";
+  });
+  drawRocChart(svg, 0);
+} else if (SCENE === 'roc') {
+  drawRocChart(svg, 1); // static settled state
+} else {
+  drawCdfChart(svg); // beat 10 default
+}
+</script>
+</body>
+</html>

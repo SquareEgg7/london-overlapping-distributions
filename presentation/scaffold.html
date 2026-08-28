@@ -70,8 +70,13 @@
     color: var(--ink-faint);
     font-weight: 600;
     position: relative;
-    cursor: default;
-    transition: color 0.25s ease;
+    cursor: pointer;
+    transition: color 0.25s ease, background 0.15s ease;
+  }
+
+  .act-seg:hover {
+    color: var(--navy);
+    background: var(--floor);
   }
 
   .act-seg::after {
@@ -148,6 +153,7 @@
     line-height: 1.6;
     color: var(--ink);
     margin: 0 0 12px;
+    white-space: pre-wrap;
   }
 
   .beat-body.placeholder {
@@ -411,65 +417,83 @@
 const BEATS = [
   // ACT 1 — Setup
   { act:1, actName:"Setup", visual:"V0", visualNote:"Type-only hero, no chart yet",
-    title:"The Fallacy of \u2018He\u2019s Faster Because He\u2019s a Man\u2019",
+    title:"The Fallacy of \u2018He\u2019s Faster than Her Because He\u2019s a Man\u2019",
     caption:"London Marathon 2022 \u00b7 40,651 finishers",
-    body:"When real, true statistics \u2014 about one runner or an entire group \u2014 are used to support a false certainty about any one individual.",
+    body:"How real, true statistics \u2014 about one individual or an entire group \u2014 are misapplied to support certainty about other individuals.",
     final:true },
   { act:1, actName:"Setup", visual:"V1", visualNote:"Hypothetical curves (drawn by the same function/file that powers beat 3's animation, frozen at t=0, no controls)",
     visualIframe:"assets/overlap_chart.html",
-    title:"What \u2018He\u2019s Faster Because He\u2019s a Man\u2019 Would Actually Look Like",
-    body:"If the claim \u201che\u2019s faster because he\u2019s a man\u201d was always true, this is what the data would look like for a marathon.  Every single man, from the fastest to the slowest, would be faster than every single woman, from the fastest to the slowest.  Notably, the slowest man would still be faster than the fastest woman.  There would be zero overlap of the two bell curves.",
+    title:"What \u2018He\u2019s Faster than Her Because He\u2019s a Man\u2019 Would Look Like",
+    body:"If the claim \u201che\u2019s faster than her because he\u2019s a man\u201d was always true, this is what the data would look like for a marathon.  Every single man, from the fastest to the slowest, would be faster than every single woman, from the fastest to the slowest.  Notably, the slowest man would still be faster than the fastest woman.  There would be zero overlap of the two bell curves.",
     final:true },
   { act:1, actName:"Setup", visual:"V1\u2192V2", visualNote:"Same file as beat 2, with interactive=1: Play/Pause/Reset drive the same drawChart(t) function from t=0 to t=1",
     visualIframe:"assets/overlap_chart.html?interactive=1",
     title:"In Reality\u2026",
-    body:"There is a high degree of overlap.  But what can one conclude from this overlap?",
+    body:"There is a high degree of overlap.",
+    final:true },
+  { act:1, actName:"Setup", visual:"V2", visualNote:"Static shot of beat 3's final animation frame \u2014 same file/scene, no controls, no markers. Nothing changes visually from beat 3's finished state.",
+    visualIframe:"assets/overlap_chart.html?scene=real",
+    title:"In Reality\u2026",
+    body:"But what can one conclude from this overlap?",
     final:true },
 
   // ACT 2 — The winner fallacy
   { act:2, actName:"Winner Fallacy", visual:"V2", visualNote:"Same chart file, real data settled, with fastest man/woman marked (dashed line + dot + label)",
     visualIframe:"assets/overlap_chart.html?scene=winner",
-    title:"The Overall Winner Was a Man",
-    body:"The statement that \u201cmen are faster runners than women\u201d is typically supported by the single fact that the fastest man was, in fact, faster than the fastest woman.",
+    title:"The Overall Winner Was a Man, Thus, It\u2019s Always True that \u201cHe\u2019s Faster Than Her Because He\u2019s a Man\u201d",
+    body:"The statement that \u201che\u2019s faster than her because he\u2019s a man\u201d is typically supported by the single fact that the fastest man was, in fact, faster than the fastest woman.",
     final:true },
   { act:2, actName:"Winner Fallacy", visual:"V2\u2192V2b", visualNote:"Same chart file: wipe sweeps to her line, live counter climbs to 0.05%, then reveals the 99.95% callout",
     visualIframe:"assets/overlap_chart.html?interactive=1&scene=wipe",
     title:"Watch What Her Time Actually Means",
-    body:"But that same \u201cslower\u201d woman was faster than 99.95% of all men in the race.",
+    body:"But that same \u201cslower\u201d woman was faster than 99.95% of all men in the race.  Thus, \u201cHe\u2019s faster than her because he\u2019s a man\u201d is true all the time for only .05% of men.",
     final:true },
 
   // ACT 3 — The median fallacy
   { act:3, actName:"Median Fallacy", visual:"V2c", visualNote:"Same chart file, real data settled, with the two medians marked (dashed line + dot + label, no winner markers)",
     visualIframe:"assets/overlap_chart.html?scene=median",
-    title:"Male Median Versus Female Median",
-    body:"The same kind of claim can be made using the median instead of the winner: the median man finished in 255.4 minutes, the median woman in 292.3 minutes \u2014 a real, nearly 37-minute gap. [placeholder]" },
-  { act:3, actName:"Median Fallacy", visual:"V2c\u2192V2c-wipe", visualNote:"Same chart file: two sequential wipes \u2014 red (women beating median man) then blue (men losing to median woman) \u2014 each with its own live counter",
+    title:"The Median Man Was Faster than the Median Woman, Thus, It\u2019s Always True that \u201cHe\u2019s Faster Than Her Because He\u2019s a Man\u201d",
+    body:"The fact that the median man\u2019s time was faster than the median woman\u2019s time is another common data point used to support the statement \u201che\u2019s faster than her because he\u2019s a man.\u201d",
+    final:true },
+  { act:3, actName:"Median Fallacy", visual:"V2c\u2192V2c-wipe", visualNote:"Same chart file: one continuous wipe, same speed as beat 6 \u2014 red counter (women beating median man) freezes at 27.4%, blue counter (men losing to median woman) climbs to 27.7%",
     visualIframe:"assets/overlap_chart.html?interactive=1&scene=medianWipe",
-    title:"Who\u2019s on the Wrong Side of That Line?",
-    body:"4,626 women (27.4%) beat the median man.  6,567 men (27.7%) lost to the median woman. [placeholder]" },
+    title:"Watch What the Median Times Actually Mean",
+    body:"But the \u201cfaster\u201d median man was slower than 27.4% of women.  And the \u201cslower\u201d median woman was faster than 27.7% of men.",
+    final:true },
 
   // ACT 4 — Outsider's view
   { act:4, actName:"Outsider\u2019s View", visual:"V2c+", visualNote:"NEW \u2014 callout overlay on the median chart: marks fastest-man, fastest-woman, median-man, median-woman as stand-ins, then fades",
     title:"The False Proxies",
-    body:"The fastest man stood in for every man. The fastest woman stood in for every woman. The median man and median woman stood in for you \u2014 without ever being you. What if we asked about two real, random individuals instead? [placeholder]" },
-  { act:4, actName:"Outsider\u2019s View", visual:"V3", visualNote:"CDF pair draws in",
-    title:"The Actual Question \u2014 From Outside",
-    body:"Pick one random woman. Pick one random man. What\u2019s the probability she\u2019s faster? [placeholder]" },
-  { act:4, actName:"Outsider\u2019s View", visual:"V3", visualNote:"AUC curve traces, settles on the split",
-    title:"33.2% / 66.8%",
-    body:"AUC = 0.668. Nothing about the data changed \u2014 only the question did. [placeholder]" },
-  { act:4, actName:"Outsider\u2019s View", visual:"V4", visualNote:"Reliability benchmark bar-table \u2014 now closes Act 4",
-    title:"How Reliable Is That, Really?",
-    body:"Measured against medicine, credit scoring, marketing thresholds \u2014 weak to poor by every real-stakes standard. It\u2019s real enough that betting on the man wins about two times in three \u2014 but not reliable enough to tell you anything about the one person actually in front of you. [placeholder]" },
+    body:"In the \u201cwinner fallacy,\u201d the fastest man stood in for every individual man, and the fastest woman stood in for every individual woman.  In the \u201cmedian fallacy\u201d the median man\u2019s time (an average of the entire group of men) was meant to stand in for every individual man.  Yet the median is, by definition, where half of the men finished faster and half finished slower.  In other words, it is by definition, the time which almost no man actually ran.  And the same for the median woman \u2014 almost no individual woman actually ran the median woman\u2019s time.",
+    final:true },
+  { act:4, actName:"Outsider\u2019s View", visual:"V3", visualNote:"New file, assets/cdf_auc_chart.html: cumulative-share-by-time curves for men and women",
+    visualIframe:"assets/cdf_auc_chart.html",
+    title:"The Actual Question \u2014 From an Outside Observer\u2019s Perspective",
+    body:"What if we asked about two real, randomly selected individuals \u2014 one man, one woman?  What % of the time would the man be faster?  That % represents the probability that \u201che\u2019s faster than her because he\u2019s a man\u201d is actually true (spoiler: it\u2019s not 100%).\n\nIn order to determine this %, we first plot two empirical cumulative distribution functions (or CDFs) - curves that show, for every finish time, what % of each group has already finished: at any point on the x-axis, a curve\u2019s height is simply the number of runners in that group who had finished by then, divided by the total number of runners in that group.  Running that calculation across every possible finish time traces out the full curves.",
+    final:true },
+  { act:4, actName:"Outsider\u2019s View", visual:"V3", visualNote:"Same file, scene=roc&interactive=1: ROC curve traces in, live AUC counter settles on 66.8%/33.2%",
+    visualIframe:"assets/cdf_auc_chart.html?scene=roc&interactive=1",
+    title:"ROC and AUC",
+    body:"The next step is to plot the Receiver Operating Characteristic curve (or ROC curve) - the same two curves from the last step plotted against each other instead of against time.  At every possible finish time, this chart plots the % of men who had finished by then against the % of women who had finished by then, and sweeps through every finish time to trace the curve.  If gender made no difference, both percentages would climb together and the curve would sit exactly on the y=x diagonal.  How far the actual curve bows above or below that diagonal captures the actual gap between men and women \u2014 and the area underneath the curve (AUC) turns out to equal exactly the probability that a random man beats a random woman.",
+    final:true },
+  { act:4, actName:"Outsider\u2019s View", visual:"V4", visualNote:"Same file, scene=reliability: 66.8% measured against a 4-row table \u2014 medicine, clinical (Hosmer & Lemeshow) scale, credit scoring, marketing",
+    visualIframe:"assets/cdf_auc_chart.html?scene=reliability",
+    title:"What Does an AUC of 66.8% mean?",
+    body:"AUC curves are commonly used to differentiate between 2 groups.  Depending on the industry, 66.8% represents various levels of acceptability as a measure of difference.  In every real-stakes standard, 66.8% is considered \u201cfar below\u201d to \u201cthe very minimum of\u201d being useful as a measure of difference.  In marketing, it\u2019s just above the acceptable threshold.  But in marketing, the threshold is so low because the \u201ccost\u201d of being wrong is low \u2014 you\u2019re simply marketing to more people than necessary, not making a life-altering call about any one of them.  It\u2019s real enough that betting on the man wins about two times in three \u2014 but not reliable enough to tell you anything about the one person actually in front of you.",
+    final:true },
 
   // ACT 5 — Insider's view
   { act:5, actName:"Insider\u2019s View", visual:"V3", visualNote:"Holds from beats 12\u201313 \u2014 add 2\u20133 example pairings called out on the existing AUC chart (e.g. elite man vs. recreational woman = near-lock; recreational man vs. elite woman = near-lock the other way), no new chart needed",
     title:"Averaged Across How Many Pairings?",
-    body:"That 33.2% is itself an average. Draw a fast woman against a slow man and she\u2019s a near-certain winner. Draw her against an elite man and she isn\u2019t. Some individual pairings land far above 33%, some far below \u2014 33.2% is only their average, not a fact about the two people actually in front of you. [placeholder]" },
-  { act:5, actName:"Insider\u2019s View", visual:"V2\u2192V6", visualNote:"Two-line \u2192 scatter dissolve plays (new build)",
+    body:"While an AUC of 66.8% is the probability that if you pick a random man and random woman, the man is faster, it\u2019s still an average across both entire groups.  This means that many different types of pairings will land above, and many will land below, 66.8%.",
+    final:true },
+  { act:5, actName:"Insider\u2019s View", visual:"V2\u2192V6", visualNote:"New file, assets/scatter_dissolve.html: real two-line chart dissolves into all 40,651 individual runners as a scatter (canvas-rendered for performance)",
+    visualIframe:"assets/scatter_dissolve.html?interactive=1",
     title:"Strip the Group Lines Away",
-    body:"So ask something different \u2014 not the odds of one random draw, but what\u2019s actually true, across the board, for every runner: beaten by, tied with, lost to someone of the other sex. No exceptions, outside 13 men. [placeholder]" },
-  { act:5, actName:"Insider\u2019s View", visual:"V6", visualNote:"Settled \u2014 quiet scatter, no overlay",
+    body:"Instead of asking what the probability is of a randomly selected man being faster than a randomly selected woman (which still bases its probability on group aggregation), what if we framed a question from the perspective of a single individual?  For example, what is the experience of any single man in the race?\n\nIn order to stop basing probabilities on group aggregation, we need to disaggregate our two bell curves.",
+    final:true },
+  { act:5, actName:"Insider\u2019s View", visual:"V6", visualNote:"Same file, scene=scatter: settled scatter, no controls, no fading line",
+    visualIframe:"assets/scatter_dissolve.html?scene=scatter",
     title:"This Is the Real Data",
     body:"40,651 individuals. [placeholder]" },
   { act:5, actName:"Insider\u2019s View", visual:"V6\u2192V7", visualNote:"Purple-zone sliver \u2014 vertical line at fastest woman\u2019s time",
@@ -519,6 +543,12 @@ ACT_NAMES.forEach((name, idx) => {
   seg.className = 'act-seg';
   seg.textContent = (idx + 1) + '. ' + name;
   seg.dataset.act = idx + 1;
+  seg.style.cursor = 'pointer';
+  seg.addEventListener('click', () => {
+    const targetAct = idx + 1;
+    const firstIdx = BEATS.findIndex(b => b.act === targetAct);
+    if (firstIdx !== -1) { i = firstIdx; render(); }
+  });
   actBar.appendChild(seg);
 });
 
