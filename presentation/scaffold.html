@@ -161,6 +161,14 @@
     font-style: italic;
   }
 
+  .beat-footnote {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink);
+    margin: 56px 0 12px;
+    white-space: pre-wrap;
+  }
+
   .beat-caption {
     font-size: 12.5px;
     letter-spacing: 0.02em;
@@ -384,6 +392,7 @@
         <h1 class="beat-title" id="beatTitle"></h1>
         <div class="beat-caption" id="beatCaption"></div>
         <p class="beat-body placeholder" id="beatBody"></p>
+        <p class="beat-footnote" id="beatFootnote" style="display:none;"></p>
         <div class="beat-flag" id="beatFlag" style="display:none;"></div>
       </div>
     </div>
@@ -416,7 +425,8 @@
    ========================================================= */
 const BEATS = [
   // ACT 1 — Setup
-  { act:1, actName:"Setup", visual:"V0", visualNote:"Type-only hero, no chart yet",
+  { act:1, actName:"Setup", visual:"V0", visualNote:"Blurred full-bleed preview of the beat 15 scatter (same file/data, scene=preview) -- deliberately unreadable, foreshadows the reveal",
+    visualIframe:"assets/scatter_dissolve.html?scene=preview",
     title:"The Fallacy of \u2018He\u2019s Faster than Her Because He\u2019s a Man\u2019",
     caption:"London Marathon 2022 \u00b7 40,651 finishers",
     body:"How real, true statistics \u2014 about one individual or an entire group \u2014 are misapplied to support certainty about other individuals.",
@@ -424,7 +434,8 @@ const BEATS = [
   { act:1, actName:"Setup", visual:"V1", visualNote:"Hypothetical curves (drawn by the same function/file that powers beat 3's animation, frozen at t=0, no controls)",
     visualIframe:"assets/overlap_chart.html",
     title:"What \u2018He\u2019s Faster than Her Because He\u2019s a Man\u2019 Would Look Like",
-    body:"If the claim \u201che\u2019s faster than her because he\u2019s a man\u201d was always true, this is what the data would look like for a marathon.  Every single man, from the fastest to the slowest, would be faster than every single woman, from the fastest to the slowest.  Notably, the slowest man would still be faster than the fastest woman.  There would be zero overlap of the two bell curves.",
+    body:"If the claim \u201che\u2019s faster than her because he\u2019s a man\u201d was always true, this is what the data would look like for the London 2022 marathon.  Every single man, from the fastest to the slowest, would be faster than every single woman, from the fastest to the slowest.  Notably, the slowest man would still be faster than the fastest woman.  There would be zero overlap of the two bell curves.",
+    footnote:"This presentation uses one race \u2014 the 2022 London Marathon \u2014 as its evidence.  Not because this race is special, but because it\u2019s large (40,651 finishers), complete, and public: exactly the kind of real, verifiable dataset the claim needs to survive contact with.  The specific numbers that follow are this race\u2019s.  The pattern they reveal \u2014 real group differences say startlingly little about any one individual \u2014 is not.",
     final:true },
   { act:1, actName:"Setup", visual:"V1\u2192V2", visualNote:"Same file as beat 2, with interactive=1: Play/Pause/Reset drive the same drawChart(t) function from t=0 to t=1",
     visualIframe:"assets/overlap_chart.html?interactive=1",
@@ -591,6 +602,13 @@ function render() {
   beatTitle.textContent = b.title;
   beatBody.textContent = b.body;
   beatBody.classList.toggle('placeholder', !b.final);
+  const beatFootnote = document.getElementById('beatFootnote');
+  if (b.footnote) {
+    beatFootnote.style.display = 'block';
+    beatFootnote.textContent = b.footnote;
+  } else {
+    beatFootnote.style.display = 'none';
+  }
   beatStatus.textContent = b.final ? 'final copy' : 'draft';
   beatStatus.className = 'beat-status ' + (b.final ? 'final' : 'draft');
   if (b.caption) {

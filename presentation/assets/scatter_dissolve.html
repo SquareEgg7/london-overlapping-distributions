@@ -181,7 +181,38 @@ function render(t) {
 // -------------------------------------------------------------------------
 // display logic
 // -------------------------------------------------------------------------
-if (SCENE === 'scatter') {
+if (SCENE === 'preview') {
+  // true full-bleed: fills the entire iframe viewport, not the fixed
+  // 1300x800 aspect box everything else uses, and not capped by #wrap's
+  // normal 980px max-width either -- resize stage/canvas to real pixels
+  document.getElementById('wrap').style.maxWidth = 'none';
+  document.getElementById('stage').style.aspectRatio = 'auto';
+  document.getElementById('stage').style.height = '100vh';
+  document.getElementById('controls').style.display = 'none';
+  const realW = window.innerWidth, realH = window.innerHeight;
+  canvas.width = realW; canvas.height = realH;
+  svg.setAttribute('viewBox', '0 0 ' + realW + ' ' + realH);
+
+  canvas.style.filter = 'none';
+  canvas.style.opacity = '0.95';
+  ctx.clearRect(0, 0, realW, realH);
+  const centerY = realH * 0.5, spread = realH * 0.62;
+  function plotFull(times, jitter, color) {
+    ctx.fillStyle = color;
+    for (let i = 0; i < times.length; i++) {
+      const x = times[i];
+      if (x < xMin || x > xMax) continue;
+      const cx = (x - xMin) / (xMax - xMin) * realW;
+      const cy = centerY + jitter[i] * spread;
+      ctx.globalAlpha = 0.30;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 1.7, 0, 6.28319);
+      ctx.fill();
+    }
+  }
+  plotFull(SCATTER.men, menJitter, "#2166AC");
+  plotFull(SCATTER.women, womenJitter, "#B2182B");
+} else if (SCENE === 'scatter') {
   render(1); // beat 15: fully dissolved, settled scatter, no controls
 } else if (INTERACTIVE) {
   const controlsDiv = document.getElementById('controls');
