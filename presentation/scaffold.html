@@ -139,6 +139,27 @@
     overflow-y: auto;
   }
 
+  .beat-body-wrap.has-more {
+    -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+  }
+
+  .scroll-cue {
+    flex: 0 0 auto;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--ink-faint);
+    text-align: center;
+    padding-top: 8px;
+    cursor: pointer;
+    visibility: hidden;
+  }
+
+  .scroll-cue.show { visibility: visible; }
+  .scroll-cue:hover { color: var(--navy); }
+
   .beat-title {
     font-family: Georgia, "Times New Roman", serif;
     font-size: 26px;
@@ -167,6 +188,15 @@
     color: var(--ink);
     margin: 56px 0 12px;
     white-space: pre-wrap;
+  }
+
+  .beat-footnote.small {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
   }
 
   .beat-caption {
@@ -395,6 +425,7 @@
         <p class="beat-footnote" id="beatFootnote" style="display:none;"></p>
         <div class="beat-flag" id="beatFlag" style="display:none;"></div>
       </div>
+      <div class="scroll-cue" id="scrollCue">More below &darr;</div>
     </div>
 
     <div class="pane-visual">
@@ -416,7 +447,7 @@
 
 <script>
 /* =========================================================
-   BEAT DATA — from outline_v4.md
+   BEAT DATA — reworked Days 38-41 (sections 1-3 locked; acts 4-5 and appendix pending)
    act: 1-5, actName: label for the act bar
    visual: the V-state id (used to detect hold vs. change)
    visualNote: placeholder description of what renders there
@@ -424,58 +455,54 @@
    flag: optional open question carried over from the outline
    ========================================================= */
 const BEATS = [
-  // ACT 1 — Setup
-  { act:1, actName:"Setup", visual:"V0", visualNote:"Blurred full-bleed preview of the beat 15 scatter (same file/data, scene=preview) -- deliberately unreadable, foreshadows the reveal",
+  // ACT 1 — The Question
+  { act:1, actName:"The Question", visual:"V0", visualNote:"Full-bleed scatter preview (scene=preview), no axes or labels. Visuals pass: candidate two runner cards, times hidden, over the faded scatter",
     visualIframe:"assets/scatter_dissolve.html?scene=preview",
-    title:"The Fallacy of \u2018He\u2019s Faster than Her Because He\u2019s a Man\u2019",
+    title:"Between a Man and a Woman, Who Will Run the Faster Marathon?",
     caption:"London Marathon 2022 \u00b7 40,651 finishers",
-    body:"How real, true statistics \u2014 about one individual or an entire group \u2014 are misapplied to support certainty about other individuals.",
-    final:true },
-  { act:1, actName:"Setup", visual:"V1", visualNote:"Hypothetical curves (drawn by the same function/file that powers beat 3's animation, frozen at t=0, no controls)",
-    visualIframe:"assets/overlap_chart.html",
-    title:"What \u2018He\u2019s Faster than Her Because He\u2019s a Man\u2019 Would Look Like",
-    body:"If the claim \u201che\u2019s faster than her because he\u2019s a man\u201d was always true, this is what the data would look like for the London 2022 marathon.  Every single man, from the fastest to the slowest, would be faster than every single woman, from the fastest to the slowest.  Notably, the slowest man would still be faster than the fastest woman.  There would be zero overlap of the two bell curves.",
-    footnote:"This presentation uses one race \u2014 the 2022 London Marathon \u2014 as its evidence.  Not because this race is special, but because it\u2019s large (40,651 finishers), complete, and public: exactly the kind of real, verifiable dataset the claim needs to survive contact with.  The specific numbers that follow are this race\u2019s.  The pattern they reveal \u2014 real group differences say startlingly little about any one individual \u2014 is not.",
-    final:true },
-  { act:1, actName:"Setup", visual:"V1\u2192V2", visualNote:"Same file as beat 2, with interactive=1: Play/Pause/Reset drive the same drawChart(t) function from t=0 to t=1",
-    visualIframe:"assets/overlap_chart.html?interactive=1",
-    title:"In Reality\u2026",
-    body:"There is a high degree of overlap.",
-    final:true },
-  { act:1, actName:"Setup", visual:"V2", visualNote:"Static shot of beat 3's final animation frame \u2014 same file/scene, no controls, no markers. Nothing changes visually from beat 3's finished state.",
-    visualIframe:"assets/overlap_chart.html?scene=real",
-    title:"In Reality\u2026",
-    body:"But what can one conclude from this overlap?",
+    body:"It\u2019s a version of a decision people make all the time: choosing between two people for a job or a promotion, or picking a doctor, lawyer, or financial advisor.  You have to predict which candidate will perform better.  What happens if you base that decision on gender?\n\nTo find out, picture a man and a woman, chosen at random from the race, with their finish times hidden.  This presentation works through the common ways of predicting who will turn out to be faster, what each approach actually measures, and how much certainty it gives.\n\nEvery fact in this presentation is true.  The question is what each fact can tell you about two specific people.",
     final:true },
 
-  // ACT 2 — The winner fallacy
-  { act:2, actName:"Winner Fallacy", visual:"V2", visualNote:"Same chart file, real data settled, with fastest man/woman marked (dashed line + dot + label)",
+  // ACT 2 — Approach 1: the winner
+  { act:2, actName:"Approach 1: The Winner", visual:"V2", visualNote:"Same chart file, real data settled, winner markers (holds until the visuals pass)",
     visualIframe:"assets/overlap_chart.html?scene=winner",
-    title:"The Overall Winner Was a Man, Thus, It\u2019s Always True that \u201cHe\u2019s Faster Than Her Because He\u2019s a Man\u201d",
-    body:"The statement that \u201che\u2019s faster than her because he\u2019s a man\u201d is typically supported by the single fact that the fastest man was, in fact, faster than the fastest woman.",
+    title:"Approach 1: Look at the Winner",
+    body:"The overall winner, Amos Kipruto, finished in 2:04:39, ahead of every other runner in the race.\n\nIf the fastest person in the race was a man, can we then assume the man in our pair will be faster too?",
     final:true },
-  { act:2, actName:"Winner Fallacy", visual:"V2\u2192V2b", visualNote:"Same chart file: wipe sweeps to her line, live counter climbs to 0.05%, then reveals the 99.95% callout",
+  { act:2, actName:"Approach 1: The Winner", visual:"V2\u2192V2b", visualNote:"Same chart file: wipe sweeps to her line, live counters",
     visualIframe:"assets/overlap_chart.html?interactive=1&scene=wipe",
-    title:"Watch What Her Time Actually Means",
-    body:"But that same \u201cslower\u201d woman was faster than 99.95% of all men in the race.  Thus, \u201cHe\u2019s faster than her because he\u2019s a man\u201d is true all the time for only .05% of men.",
+    title:"One Man\u2019s Result",
+    body:"Kipruto\u2019s win is a fact about one runner.  The man in our pair is almost certainly someone else.\n\nAnd the fastest woman, Yalemzerf Yehualaw, finished in 2:17:26.  Press play to see what her time means for the men in the race.",
+    final:true },
+  { act:2, actName:"Approach 1: The Winner", visual:"V2b", visualNote:"The wipe frozen on its final frame (scene=wipeEnd)",
+    visualIframe:"assets/overlap_chart.html?scene=wipeEnd",
+    title:"One Man\u2019s Result",
+    body:"She was faster than 99.95% of the men in the race, 23,732 of 23,745.  So the man in our pair almost certainly lost to at least one woman.",
     final:true },
 
-  // ACT 3 — The median fallacy
-  { act:3, actName:"Median Fallacy", visual:"V2c", visualNote:"Same chart file, real data settled, with the two medians marked (dashed line + dot + label, no winner markers)",
+  // ACT 3 — Approach 2: the median times
+  { act:3, actName:"Approach 2: The Median Times", visual:"V2c", visualNote:"Same chart file, real data settled, the two median times marked",
     visualIframe:"assets/overlap_chart.html?scene=median",
-    title:"The Median Man Was Faster than the Median Woman, Thus, It\u2019s Always True that \u201cHe\u2019s Faster Than Her Because He\u2019s a Man\u201d",
-    body:"The fact that the median man\u2019s time was faster than the median woman\u2019s time is another common data point used to support the statement \u201che\u2019s faster than her because he\u2019s a man.\u201d",
+    title:"Approach 2: Look at the Median Times",
+    body:"The men\u2019s median time was 4:15:23.  The women\u2019s median time was 4:52:18, 37 minutes slower.\n\nIf the middle of the men\u2019s field finished 37 minutes ahead of the middle of the women\u2019s field, can we then assume the man in our pair will be faster too?",
+    footnote:"Why the median and not the mean?  Marathon times have a long tail of slow finishers, some past eleven hours, and that tail pulls the mean toward it.  The median is the finish time at the exact middle of each field, with half the group ahead and half behind.",
+    footnoteSmall:true,
     final:true },
-  { act:3, actName:"Median Fallacy", visual:"V2c\u2192V2c-wipe", visualNote:"Same chart file: one continuous wipe, same speed as beat 6 \u2014 red counter (women beating median man) freezes at 27.4%, blue counter (men losing to median woman) climbs to 27.7%",
+  { act:3, actName:"Approach 2: The Median Times", visual:"V2c\u2192V2c-wipe", visualNote:"Same chart file: median wipe, counters freeze at 27.4% and 27.7%",
     visualIframe:"assets/overlap_chart.html?interactive=1&scene=medianWipe",
-    title:"Watch What the Median Times Actually Mean",
-    body:"But the \u201cfaster\u201d median man was slower than 27.4% of women.  And the \u201cslower\u201d median woman was faster than 27.7% of men.",
+    title:"What the Median Times Leave Out",
+    body:"The median times compare the middle of each field.  The man and the woman in our pair could be anywhere in their fields.\n\nPress play to see how many women finished ahead of the men’s median time, and how many men finished behind the women’s.",
+    final:true },
+  { act:3, actName:"Approach 2: The Median Times", visual:"V2c-wipe", visualNote:"The median wipe frozen on its final frame (scene=medianWipeEnd)",
+    visualIframe:"assets/overlap_chart.html?scene=medianWipeEnd",
+    title:"What the Median Times Leave Out",
+    body:"The men\u2019s median time was faster than the women\u2019s.  From there, it\u2019s a short step to \u201cmen are faster than women,\u201d and as a statement about the two groups, that\u2019s true.  The next step is where it breaks: \u201cso the man in our pair will be faster.\u201d  That turns a statement about two groups into a prediction about two people.\n\n27.4% of the women (4,626) were actually faster than the men\u2019s median time.  And 27.7% of the men (6,567) were actually slower than the women\u2019s median time.\n\nApproach 2 lets the 6,567 men who were slower than the women\u2019s median time \u201cride the coattails\u201d of the faster men, getting credit for being part of the \u201cfaster gender\u201d even though they lost to the women\u2019s median time.  Similarly, the 4,626 women who were faster than the men\u2019s median time are \u201cdragged down by association\u201d into the \u201cslower gender,\u201d and get no credit for beating the men\u2019s median time.",
     final:true },
 
-  // ACT 4 — Outsider's view
-  { act:4, actName:"Outsider\u2019s View", visual:"V2c+", visualNote:"NEW \u2014 callout overlay on the median chart: marks fastest-man, fastest-woman, median-man, median-woman as stand-ins, then fades",
+  // ACT 4 — Outsider’s view (label to revisit)
+  { act:4, actName:"Outsider\u2019s View", visual:"V2c+", visualNote:"Visual to be decided in the visuals pass",
     title:"The False Proxies",
-    body:"In the \u201cwinner fallacy,\u201d the fastest man stood in for every individual man, and the fastest woman stood in for every individual woman.  In the \u201cmedian fallacy\u201d the median man\u2019s time (an average of the entire group of men) was meant to stand in for every individual man.  Yet the median is, by definition, where half of the men finished faster and half finished slower.  In other words, it is by definition, the time which almost no man actually ran.  And the same for the median woman \u2014 almost no individual woman actually ran the median woman\u2019s time.",
+    body:"Remember the question: a man and a woman, chosen at random from 40,651 runners, with their finish times hidden.  Neither approach looked at them.  Each let a stand-in answer for them.\n\nApproach 1 asked \u201cwhat was the gender of the winner?\u201d  It took one specific runner, the fastest of all 40,651 and the most extreme result in the race, and applied his result to all 23,745 men.\n\nApproach 2 asked \u201cwhen the runners are grouped by gender, which group\u2019s median time was faster?\u201d  It summarized each group by the time at its middle, then applied the men\u2019s median time to all 23,745 men and the women\u2019s median time to all 16,906 women.\n\nEach approach used the answer to a different question in place of ours.  Neither fact is false.  What makes them false proxies is using them to answer our question.\n\nTo answer our question, we have to compare men and women one pair at a time.  Every man can be compared with every woman: about 401 million pairings in all.",
     final:true },
   { act:4, actName:"Outsider\u2019s View", visual:"V3", visualNote:"New file, assets/cdf_auc_chart.html: cumulative-share-by-time curves for men and women",
     visualIframe:"assets/cdf_auc_chart.html",
@@ -493,7 +520,7 @@ const BEATS = [
     body:"AUC curves are commonly used to differentiate between 2 groups.  Depending on the industry, 66.8% represents various levels of acceptability as a measure of difference.  In every real-stakes standard, 66.8% is considered \u201cfar below\u201d to \u201cthe very minimum of\u201d being useful as a measure of difference.  In marketing, it\u2019s just above the acceptable threshold.  But in marketing, the threshold is so low because the \u201ccost\u201d of being wrong is low \u2014 you\u2019re simply marketing to more people than necessary, not making a life-altering call about any one of them.  It\u2019s real enough that betting on the man wins about two times in three \u2014 but not reliable enough to tell you anything about the one person actually in front of you.",
     final:true },
 
-  // ACT 5 — Insider's view
+  // ACT 5 — Insider’s view (not yet revised)
   { act:5, actName:"Insider\u2019s View", visual:"V3", visualNote:"Holds from beats 12\u201313 \u2014 add 2\u20133 example pairings called out on the existing AUC chart (e.g. elite man vs. recreational woman = near-lock; recreational man vs. elite woman = near-lock the other way), no new chart needed",
     title:"Averaged Across How Many Pairings?",
     body:"While an AUC of 66.8% is the probability that if you pick a random man and random woman, the man is faster, it\u2019s still an average across both entire groups.  This means that many different types of pairings will land above, and many will land below, 66.8%.",
@@ -540,12 +567,30 @@ const BEATS = [
   { act:5, actName:"Insider\u2019s View", visual:"V6", visualNote:"Final resting image",
     title:"Not Better. Not Worse. Tied.",
     body:"The average is real. The certainty isn\u2019t. [placeholder \u2014 callback to 4,626 / 6,567]" },
+
+  // APPENDIX — Reading the charts (old slides 2-4, copy not yet revised)
+  { act:6, actName:"Appendix", visual:"V1", visualNote:"Hypothetical curves (drawn by the same function/file that powers beat 3's animation, frozen at t=0, no controls)",
+    visualIframe:"assets/overlap_chart.html",
+    title:"What \u2018He\u2019s Faster than Her Because He\u2019s a Man\u2019 Would Look Like",
+    body:"If the claim \u201che\u2019s faster than her because he\u2019s a man\u201d was always true, this is what the data would look like for the London 2022 marathon.  Every single man, from the fastest to the slowest, would be faster than every single woman, from the fastest to the slowest.  Notably, the slowest man would still be faster than the fastest woman.  There would be zero overlap of the two bell curves.",
+    footnote:"This presentation uses one race \u2014 the 2022 London Marathon \u2014 as its evidence.  Not because this race is special, but because it\u2019s large (40,651 finishers), complete, and public: exactly the kind of real, verifiable dataset the claim needs to survive contact with.  The specific numbers that follow are this race\u2019s.  The pattern they reveal \u2014 real group differences say startlingly little about any one individual \u2014 is not.",
+    final:true },
+  { act:6, actName:"Appendix", visual:"V1\u2192V2", visualNote:"Same file as beat 2, with interactive=1: Play/Pause/Reset drive the same drawChart(t) function from t=0 to t=1",
+    visualIframe:"assets/overlap_chart.html?interactive=1",
+    title:"In Reality\u2026",
+    body:"There is a high degree of overlap.",
+    final:true },
+  { act:6, actName:"Appendix", visual:"V2", visualNote:"Static shot of beat 3's final animation frame \u2014 same file/scene, no controls, no markers. Nothing changes visually from beat 3's finished state.",
+    visualIframe:"assets/overlap_chart.html?scene=real",
+    title:"In Reality\u2026",
+    body:"But what can one conclude from this overlap?",
+    final:true },
 ];
 
 /* =========================================================
    RENDER
    ========================================================= */
-const ACT_NAMES = ["Setup", "Winner Fallacy", "Median Fallacy", "Outsider\u2019s View", "Insider\u2019s View"];
+const ACT_NAMES = ["The Question", "The Winner", "The Median Times", "Outsider\u2019s View", "Insider\u2019s View", "Appendix"];
 let i = 0;
 
 const actBar = document.getElementById('actBar');
@@ -606,6 +651,7 @@ function render() {
   if (b.footnote) {
     beatFootnote.style.display = 'block';
     beatFootnote.textContent = b.footnote;
+    beatFootnote.classList.toggle('small', !!b.footnoteSmall);
   } else {
     beatFootnote.style.display = 'none';
   }
@@ -670,7 +716,22 @@ function render() {
 
   beatBody.scrollTop = 0;
   document.querySelector('.beat-body-wrap').scrollTop = 0;
+  updateScrollCue();
 }
+
+/* show a fade and a "More below" cue whenever the text pane has hidden text */
+const bodyWrap = document.querySelector('.beat-body-wrap');
+const scrollCue = document.getElementById('scrollCue');
+function updateScrollCue() {
+  const more = bodyWrap.scrollHeight - bodyWrap.clientHeight - bodyWrap.scrollTop > 4;
+  bodyWrap.classList.toggle('has-more', more);
+  scrollCue.classList.toggle('show', more);
+}
+bodyWrap.addEventListener('scroll', updateScrollCue);
+window.addEventListener('resize', updateScrollCue);
+scrollCue.addEventListener('click', () => {
+  bodyWrap.scrollBy({ top: bodyWrap.clientHeight * 0.8, behavior: 'smooth' });
+});
 
 function go(delta) {
   const next = i + delta;
